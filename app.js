@@ -1,5 +1,5 @@
 "use strict";
-
+alert("AURA FILM STUDIO JS WORKING!");
 // ==========================================
 // AURA-2K19 FILM STUDIO
 // COMPLETE APP.JS
