@@ -1,9 +1,79 @@
 const $ = id => document.getElementById(id);
 
+// ==================================
+// DATABASE - INDEXED DB
+// ==================================
+
+let db;
+
+function openDatabase() {
+return new Promise((resolve, reject) => {
+const request = indexedDB.open("AURA_FILM_STUDIO", 1);
+
+    request.onupgradeneeded = event => {
+        const database = event.target.result;
+
+        if (!database.objectStoreNames.contains("characters")) {
+            database.createObjectStore("characters", {
+                keyPath: "id"
+            });
+        }
+    };
+
+    request.onsuccess = event => {
+        db = event.target.result;
+        resolve(db);
+    };
+
+    request.onerror = () => reject(request.error);
+});
+
+}
+
+function saveCharacterDB(character) {
+return new Promise((resolve, reject) => {
+const transaction = db.transaction("characters", "readwrite");
+
+    transaction.objectStore("characters").put(character);
+
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error);
+});
+
+}
+
+function getAllCharacters() {
+return new Promise((resolve, reject) => {
+const transaction = db.transaction("characters", "readonly");
+
+    const request = transaction.objectStore("characters").getAll();
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+});
+
+}
+
+function deleteCharacterDB(id) {
+return new Promise((resolve, reject) => {
+const transaction = db.transaction("characters", "readwrite");
+
+    transaction.objectStore("characters").delete(id);
+
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error);
+});
+
+}
+
+// ==================================
 // TAB NAVIGATION
+// ==================================
+
 function showPanel(panelId) {
+
 document.querySelectorAll(".panel").forEach(panel => {
-panel.classList.remove("active");
+    panel.classList.remove("active");
 });
 
 document.querySelectorAll(".tab").forEach(tab => {
@@ -22,135 +92,233 @@ if (activeTab) activeTab.classList.add("active");
 
 }
 
-// LANGUAGE BUTTON
-$("languageBtn").addEventListener("click", () => {
-alert("தமிழ் மற்றும் English வசதிகள் விரைவில் மேம்படுத்தப்படும்!");
-});
+// ==================================
+// LANGUAGE
+// ==================================
 
-// SAVE SCRIPT
+if ($("languageBtn")) {
+$("languageBtn").addEventListener("click", () => {
+alert("தமிழ் மற்றும் English வசதிகள்!");
+});
+}
+
+// ==================================
+// SCRIPT MANAGEMENT
+// ==================================
+
 function saveScript() {
+
 const title = $("movieTitle").value.trim();
 const story = $("story").value.trim();
 
 if (!title || !story) {
-    alert("Please enter movie title and story!");
+    alert("படத்தின் பெயர் மற்றும் கதையை எழுதுங்கள்!");
     return;
 }
 
 localStorage.setItem("auraMovieTitle", title);
 localStorage.setItem("auraMovieStory", story);
 
-alert("Script Saved Successfully!");
+alert("Script Successfully Saved!");
 
 }
 
+// TXT SCRIPT UPLOAD
+
+if ($("scriptFile")) {
+
+$("scriptFile").addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (!file.name.toLowerCase().endsWith(".txt")) {
+        alert("தற்போது TXT Script Upload மட்டும் ஆதரிக்கப்படுகிறது.");
+        this.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = event => {
+        $("story").value = event.target.result;
+        alert("Script Uploaded Successfully!");
+    };
+
+    reader.readAsText(file);
+});
+
+}
+
+// ==================================
 // CHARACTER MANAGEMENT
+// ==================================
+
 let characters = [];
 
-function addCharacter() {
+async function addCharacter() {
+
 const name = $("characterName").value.trim();
 const photo = $("characterPhoto").files[0];
 
-if (!name || !photo) {
-    alert("Enter character name and upload photo!");
+if (!name) {
+    alert("Character பெயர் கொடுக்கவும்!");
+    return;
+}
+
+if (!photo) {
+    alert("Character Photo Upload செய்யவும்!");
+    return;
+}
+
+if (!photo.type.startsWith("image/")) {
+    alert("தயவுசெய்து Image மட்டும் Upload செய்யுங்கள்!");
     return;
 }
 
 const reader = new FileReader();
 
-reader.onload = function(event) {
+reader.onload = async function(event) {
+
     const character = {
-        id: Date.now(),
+        id: Date.now() + Math.random(),
         name: name,
         photo: event.target.result
     };
 
-    characters.push(character);
+    try {
 
-    displayCharacters();
+        await saveCharacterDB(character);
 
-    $("characterName").value = "";
-    $("characterPhoto").value = "";
+        characters.push(character);
 
-    saveCharacters();
+        displayCharacters();
 
-    alert("Character Added Successfully!");
+        $("characterName").value = "";
+        $("characterPhoto").value = "";
+
+        alert("Character Successfully Added!");
+
+    } catch(error) {
+
+        console.error(error);
+
+        alert("Character Save செய்ய முடியவில்லை!");
+
+    }
 };
 
 reader.readAsDataURL(photo);
 
 }
 
+// DISPLAY CHARACTERS
+
 function displayCharacters() {
+
 const list = $("characterList");
+
+if (!list) return;
 
 list.innerHTML = "";
 
 characters.forEach(character => {
+
     const card = document.createElement("div");
 
     card.className = "character-card";
 
     const name = document.createElement("h3");
+
     name.textContent = character.name;
 
     const image = document.createElement("img");
+
     image.src = character.photo;
     image.alt = character.name;
 
-    const remove = document.createElement("button");
-    remove.textContent = "Remove";
+    const edit = document.createElement("button");
 
-    remove.onclick = () => {
+    edit.textContent = "Edit / பெயர் மாற்றம்";
+
+    edit.onclick = async () => {
+
+        const newName = prompt(
+            "Enter new character name:",
+            character.name
+        );
+
+        if (!newName || !newName.trim()) return;
+
+        character.name = newName.trim();
+
+        await saveCharacterDB(character);
+
+        displayCharacters();
+    };
+
+    const remove = document.createElement("button");
+
+    remove.textContent = "Delete / நீக்கு";
+
+    remove.onclick = async () => {
+
+        if (!confirm("இந்த Character-ஐ நீக்க வேண்டுமா?")) return;
+
+        await deleteCharacterDB(character.id);
+
         characters = characters.filter(
             item => item.id !== character.id
         );
 
-        saveCharacters();
         displayCharacters();
     };
 
-    card.append(name, image, remove);
+    card.append(name, image, edit, remove);
+
     list.appendChild(card);
 });
 
+updateSceneCharacterOptions();
+
 }
 
-function saveCharacters() {
+// LOAD CHARACTERS
+
+async function loadCharacters() {
+
 try {
-localStorage.setItem(
-"auraCharacters",
-JSON.stringify(characters)
-);
+
+    characters = await getAllCharacters();
+
+    displayCharacters();
+
 } catch(error) {
-alert("Storage full. Try a smaller photo.");
-}
-}
 
-function loadCharacters() {
-try {
-characters = JSON.parse(
-localStorage.getItem("auraCharacters") || "[]"
-);
-} catch(error) {
-characters = [];
-}
+    console.error(error);
 
-displayCharacters();
+    alert("Character Database Load செய்ய முடியவில்லை.");
 
 }
 
-// TAMIL VOICE
+}
+
+// ==================================
+// VOICE STUDIO
+// ==================================
+
 function speakDialogue() {
+
 const text = $("dialogue").value.trim();
 
 if (!text) {
-    alert("Please enter dialogue!");
+    alert("Dialogue எழுதுங்கள்!");
     return;
 }
 
 if (!("speechSynthesis" in window)) {
-    alert("Voice is not supported in this browser.");
+    alert("Voice support இல்லை.");
     return;
 }
 
@@ -166,12 +334,16 @@ speechSynthesis.speak(speech);
 
 }
 
+// ==================================
 // SCENE GENERATOR
+// ==================================
+
 function generateScenes() {
+
 const story = $("story").value.trim();
 
 if (!story) {
-    alert("Please write or save your story first!");
+    alert("முதலில் Script எழுதுங்கள்!");
     showPanel("script");
     return;
 }
@@ -186,17 +358,56 @@ const sceneList = $("sceneList");
 sceneList.innerHTML = "";
 
 sentences.forEach((sentence, index) => {
+
     const scene = document.createElement("div");
 
     scene.className = "scene-card";
 
     const heading = document.createElement("h3");
+
     heading.textContent = "Scene " + (index + 1);
 
     const description = document.createElement("p");
+
     description.textContent = sentence;
 
-    scene.append(heading, description);
+    const label = document.createElement("label");
+
+    label.textContent = "Select Characters / கதாபாத்திரங்கள்";
+
+    const select = document.createElement("select");
+
+    select.multiple = true;
+
+    select.size = Math.min(
+        Math.max(characters.length, 2),
+        6
+    );
+
+    select.dataset.scene = index;
+
+    characters.forEach(character => {
+
+        const option = document.createElement("option");
+
+        option.value = character.id;
+        option.textContent = character.name;
+
+        select.appendChild(option);
+    });
+
+    const selectedInfo = document.createElement("p");
+
+    selectedInfo.textContent =
+        "பல கதாபாத்திரங்களைத் தேர்வு செய்ய Ctrl பயன்படுத்தவும். Mobile-ல் தேர்வு செய்ய விரும்பும் பெயர்களைத் தட்டவும்.";
+
+    scene.append(
+        heading,
+        description,
+        label,
+        select,
+        selectedInfo
+    );
 
     sceneList.appendChild(scene);
 });
@@ -205,43 +416,108 @@ alert(sentences.length + " Scenes Created!");
 
 }
 
-// VIDEO EDITOR PREVIEW
-$("editVideo").addEventListener("change", function() {
-const file = this.files[0];
+// ==================================
+// SCENE CHARACTER OPTIONS
+// ==================================
 
-if (!file) return;
+function updateSceneCharacterOptions() {
 
-$("editorPreview").src = URL.createObjectURL(file);
-$("moviePreview").src = $("editorPreview").src;
+document.querySelectorAll(
+    "#sceneList select[data-scene]"
+).forEach(select => {
 
+    const selectedIds = Array.from(select.selectedOptions)
+        .map(option => option.value);
+
+    select.innerHTML = "";
+
+    characters.forEach(character => {
+
+        const option = document.createElement("option");
+
+        option.value = character.id;
+        option.textContent = character.name;
+
+        option.selected = selectedIds.includes(
+            String(character.id)
+        );
+
+        select.appendChild(option);
+    });
 });
 
+}
+
+// ==================================
+// VIDEO EDITOR
+// ==================================
+
+if ($("editVideo")) {
+
+$("editVideo").addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    const videoURL = URL.createObjectURL(file);
+
+    $("editorPreview").src = videoURL;
+
+    $("moviePreview").src = videoURL;
+});
+
+}
+
+// ==================================
 // EXPORT
+// ==================================
+
 function exportMovie() {
+
 const video = $("moviePreview");
 
 if (!video.src) {
-    alert("Please upload or generate a video first!");
+
+    alert("முதலில் Video Upload செய்யுங்கள்!");
+
     return;
 }
 
 const link = document.createElement("a");
 
 link.href = video.src;
+
 link.download = "AURA-2K19-Movie.mp4";
 
 link.click();
 
 }
 
-// LOAD SAVED DATA
-document.addEventListener("DOMContentLoaded", () => {
+// ==================================
+// INITIALIZATION
+// ==================================
+
+document.addEventListener("DOMContentLoaded", async () => {
+
 $("movieTitle").value =
-localStorage.getItem("auraMovieTitle") || "";
+    localStorage.getItem("auraMovieTitle") || "";
 
 $("story").value =
     localStorage.getItem("auraMovieStory") || "";
 
-loadCharacters();
+try {
+
+    await openDatabase();
+
+    await loadCharacters();
+
+} catch(error) {
+
+    console.error(error);
+
+    alert("Database initialization failed!");
+
+}
 
 });
