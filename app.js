@@ -115,8 +115,6 @@ function saveScript() {
     alert("Script Successfully Saved!");
 }
 
-// TXT SCRIPT UPLOAD
-
 if ($("scriptFile")) {
     $("scriptFile").addEventListener("change", function() {
         const file = this.files[0];
@@ -194,8 +192,6 @@ async function addCharacter() {
     reader.readAsDataURL(photo);
 }
 
-// DISPLAY CHARACTERS
-
 function displayCharacters() {
     const list = $("characterList");
 
@@ -270,8 +266,6 @@ function displayCharacters() {
     updateSceneCharacterOptions();
 }
 
-// LOAD CHARACTERS
-
 async function loadCharacters() {
     try {
         characters = await getAllCharacters();
@@ -311,7 +305,7 @@ function speakDialogue() {
 }
 
 // ==================================
-// SCENE ASSIGNMENT STORAGE
+// SCENE STORAGE
 // ==================================
 
 let sceneAssignments = {};
@@ -325,6 +319,16 @@ try {
 }
 
 let sceneSentences = [];
+
+let sceneImages = {};
+
+try {
+    sceneImages = JSON.parse(
+        localStorage.getItem("auraSceneImages") || "{}"
+    );
+} catch(error) {
+    sceneImages = {};
+}
 
 function saveSceneAssignments() {
     localStorage.setItem(
@@ -340,30 +344,32 @@ function saveSceneSentences() {
     );
 }
 
+function saveSceneImages() {
+    localStorage.setItem(
+        "auraSceneImages",
+        JSON.stringify(sceneImages)
+    );
+}
+
 // ==================================
 // AUTOMATIC CHARACTER DETECTION
 // ==================================
 
 function detectCharactersInScene(sentence) {
-
     const sceneText = sentence.toLocaleLowerCase();
 
     const detectedCharacters = [];
 
     characters.forEach(character => {
-
         const characterName = character.name
             .trim()
             .toLocaleLowerCase();
 
         if (!characterName) return;
 
-        // Script-ல் Character பெயர் இருக்கிறதா?
-
         if (sceneText.includes(characterName)) {
             detectedCharacters.push(String(character.id));
         }
-
     });
 
     return detectedCharacters;
@@ -374,7 +380,6 @@ function detectCharactersInScene(sentence) {
 // ==================================
 
 function generateScenes() {
-
     const story = $("story").value.trim();
 
     if (!story) {
@@ -394,14 +399,12 @@ function generateScenes() {
         .map(item => item.trim())
         .filter(item => item.length > 0);
 
-    // ஒவ்வொரு Scene-க்கும் தானாக Character கண்டறிதல்
-
     sceneAssignments = {};
+    sceneImages = {};
 
     let assignedCount = 0;
 
     sceneSentences.forEach((sentence, index) => {
-
         const detected = detectCharactersInScene(sentence);
 
         sceneAssignments[index] = detected;
@@ -409,11 +412,11 @@ function generateScenes() {
         if (detected.length > 0) {
             assignedCount++;
         }
-
     });
 
     saveSceneAssignments();
     saveSceneSentences();
+    saveSceneImages();
 
     renderAllScenes();
 
@@ -423,6 +426,146 @@ function generateScenes() {
         assignedCount +
         " Scenes-ல் Characters தானாக கண்டறியப்பட்டுள்ளன."
     );
+}
+
+// ==================================
+// AI SCENE IMAGE GENERATION
+// ==================================
+
+function generateSceneImage(index, button, preview, status) {
+
+    const sentence = sceneSentences[index];
+
+    if (!sentence) {
+        alert("Scene கிடைக்கவில்லை!");
+        return;
+    }
+
+    const now = Date.now();
+
+    const lastTime = Number(
+        localStorage.getItem("auraLastImageTime") || 0
+    );
+
+    const remaining = 45000 - (now - lastTime);
+
+    if (remaining > 0) {
+        alert(
+            "அடுத்த படத்தை உருவாக்க இன்னும் " +
+            Math.ceil(remaining / 1000) +
+            " விநாடிகள் காத்திருக்கவும்."
+        );
+        return;
+    }
+
+    const selectedIds = sceneAssignments[index] || [];
+
+    const selectedNames = selectedIds.map(id => {
+        const character = characters.find(
+            item => String(item.id) === String(id)
+        );
+
+        return character ? character.name : "";
+    }).filter(Boolean);
+
+    const movieTitle = $("movieTitle")
+        ? $("movieTitle").value.trim()
+        : "";
+
+    const prompt = [
+        movieTitle,
+        sentence,
+        "Characters: " + selectedNames.join(", "),
+        "Cinematic realistic movie still",
+        "Professional film lighting",
+        "Detailed background and environment",
+        "Natural human anatomy",
+        "Beautiful cinematic composition",
+        "Widescreen 16:9",
+        "High quality photography",
+        "No text, no watermark"
+    ].filter(Boolean).join(", ");
+
+    const imageURL =
+        "https://image.pollinations.ai/prompt/" +
+        encodeURIComponent(prompt) +
+        "?width=768&height=432";
+
+    button.disabled = true;
+    button.textContent = "⏳ Generating Image...";
+
+    status.textContent =
+        "AI படம் உருவாகிறது. சிறிது நேரம் காத்திருக்கவும்...";
+
+    const image = new Image();
+
+    image.onload = function() {
+
+        sceneImages[index] = imageURL;
+
+        saveSceneImages();
+
+        localStorage.setItem(
+            "auraLastImageTime",
+            String(Date.now())
+        );
+
+        showSceneImage(index, preview);
+
+        button.disabled = false;
+        button.textContent = "🔄 Generate Again";
+
+        status.textContent = "✅ Image Successfully Generated!";
+    };
+
+    image.onerror = function() {
+
+        button.disabled = false;
+        button.textContent = "🎨 Generate AI Image";
+
+        status.textContent =
+            "❌ படம் உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";
+
+        alert(
+            "AI Image உருவாக்க முடியவில்லை.\n\n" +
+            "இணைய இணைப்பு அல்லது AI சேவை பிரச்சினையாக இருக்கலாம்."
+        );
+    };
+
+    image.src = imageURL;
+}
+
+// ==================================
+// SHOW SCENE IMAGE
+// ==================================
+
+function showSceneImage(index, preview) {
+
+    if (!preview || !sceneImages[index]) return;
+
+    preview.innerHTML = "";
+
+    const image = document.createElement("img");
+
+    image.src = sceneImages[index];
+    image.alt = "Scene " + (index + 1);
+
+    image.onerror = () => {
+        preview.textContent =
+            "படத்தை மீண்டும் உருவாக்கவும்.";
+    };
+
+    const download = document.createElement("a");
+
+    download.href = sceneImages[index];
+    download.download = "AURA-Scene-" + (index + 1) + ".jpg";
+    download.target = "_blank";
+    download.rel = "noopener";
+
+    download.className = "download-scene-image";
+    download.textContent = "⬇ Download Image";
+
+    preview.append(image, download);
 }
 
 // ==================================
@@ -449,25 +592,19 @@ function renderAllScenes() {
         description.textContent = sentence;
 
         const label = document.createElement("h4");
-
-        label.textContent =
-            "👥 Characters / கதாபாத்திரங்கள்";
+        label.textContent = "👥 Characters / கதாபாத்திரங்கள்";
 
         const autoInfo = document.createElement("p");
-
         autoInfo.className = "selected-character-info";
-
         autoInfo.textContent = "🤖 Automatic Character Detection";
 
         const characterGrid = document.createElement("div");
-
         characterGrid.className = "scene-character-grid";
         characterGrid.dataset.scene = index;
 
         characters.forEach(character => {
 
             const card = document.createElement("label");
-
             card.className = "scene-character-card";
 
             const checkbox = document.createElement("input");
@@ -480,12 +617,10 @@ function renderAllScenes() {
             ).includes(String(character.id));
 
             const image = document.createElement("img");
-
             image.src = character.photo;
             image.alt = character.name;
 
             const name = document.createElement("span");
-
             name.textContent = character.name;
 
             card.append(checkbox, image, name);
@@ -506,23 +641,67 @@ function renderAllScenes() {
             });
 
             characterGrid.appendChild(card);
-
         });
 
         const selectedInfo = document.createElement("p");
-
         selectedInfo.className = "selected-character-info";
 
-        const previewTitle = document.createElement("h4");
+        // CHARACTER PREVIEW
 
-        previewTitle.textContent = "🖼️ Scene Preview";
+        const previewTitle = document.createElement("h4");
+        previewTitle.textContent = "🖼️ Character Preview";
 
         const preview = document.createElement("div");
-
         preview.className = "scene-preview";
 
         preview.textContent =
             "Character தேர்வு செய்த பிறகு Preview இங்கே காட்டப்படும்.";
+
+        // AI IMAGE SECTION
+
+        const imageTitle = document.createElement("h4");
+        imageTitle.textContent = "🎨 AI Scene Image";
+
+        const imageSection = document.createElement("div");
+        imageSection.className = "scene-image-section";
+
+        const generateImageButton = document.createElement("button");
+
+        generateImageButton.className = "generate-scene-image";
+        generateImageButton.textContent = "🎨 Generate AI Image";
+
+        const imageStatus = document.createElement("p");
+
+        imageStatus.className = "scene-image-status";
+
+        imageStatus.textContent =
+            "Scene Image உருவாக்கத் தயாராக உள்ளது.";
+
+        const aiImagePreview = document.createElement("div");
+
+        aiImagePreview.className = "scene-image-preview";
+
+        imageSection.append(
+            generateImageButton,
+            imageStatus,
+            aiImagePreview
+        );
+
+        generateImageButton.addEventListener("click", () => {
+            generateSceneImage(
+                index,
+                generateImageButton,
+                aiImagePreview,
+                imageStatus
+            );
+        });
+
+        if (sceneImages[index]) {
+            showSceneImage(index, aiImagePreview);
+            generateImageButton.textContent = "🔄 Generate Again";
+        }
+
+        // ADD EVERYTHING
 
         scene.append(
             heading,
@@ -532,7 +711,9 @@ function renderAllScenes() {
             characterGrid,
             selectedInfo,
             previewTitle,
-            preview
+            preview,
+            imageTitle,
+            imageSection
         );
 
         sceneList.appendChild(scene);
@@ -540,7 +721,6 @@ function renderAllScenes() {
         updateSelectedInfo(index, characterGrid, selectedInfo);
 
         updateScenePreview(index, characterGrid, preview);
-
     });
 }
 
@@ -621,143 +801,4 @@ function updateScenePreview(sceneIndex, grid, preview) {
     if (selectedCharacters.length === 0) {
 
         preview.textContent =
-            "Character தேர்வு செய்த பிறகு Preview இங்கே காட்டப்படும்.";
-
-        return;
-    }
-
-    selectedCharacters.forEach(character => {
-
-        const item = document.createElement("div");
-
-        item.className = "scene-preview-character";
-
-        const image = document.createElement("img");
-
-        image.src = character.photo;
-        image.alt = character.name;
-
-        const name = document.createElement("span");
-
-        name.textContent = character.name;
-
-        item.append(image, name);
-
-        preview.appendChild(item);
-
-    });
-}
-
-// ==================================
-// UPDATE SCENE CHARACTER OPTIONS
-// ==================================
-
-function updateSceneCharacterOptions() {
-    renderAllScenes();
-}
-
-// ==================================
-// REMOVE DELETED CHARACTER
-// ==================================
-
-function removeCharacterFromScenes(characterId) {
-
-    Object.keys(sceneAssignments).forEach(index => {
-
-        sceneAssignments[index] = (
-            sceneAssignments[index] || []
-        ).filter(id => id !== String(characterId));
-
-    });
-
-    saveSceneAssignments();
-}
-
-// ==================================
-// VIDEO EDITOR
-// ==================================
-
-if ($("editVideo")) {
-
-    $("editVideo").addEventListener("change", function() {
-
-        const file = this.files[0];
-
-        if (!file) return;
-
-        const videoURL = URL.createObjectURL(file);
-
-        $("editorPreview").src = videoURL;
-
-        $("moviePreview").src = videoURL;
-
-    });
-
-}
-
-// ==================================
-// EXPORT
-// ==================================
-
-function exportMovie() {
-
-    const video = $("moviePreview");
-
-    if (!video.src) {
-        alert("முதலில் Video Upload செய்யுங்கள்!");
-        return;
-    }
-
-    const link = document.createElement("a");
-
-    link.href = video.src;
-    link.download = "AURA-2K19-Movie.mp4";
-
-    link.click();
-}
-
-// ==================================
-// INITIALIZATION
-// ==================================
-
-document.addEventListener("DOMContentLoaded", async () => {
-
-    $("movieTitle").value =
-        localStorage.getItem("auraMovieTitle") || "";
-
-    $("story").value =
-        localStorage.getItem("auraMovieStory") || "";
-
-    try {
-
-        await openDatabase();
-
-        await loadCharacters();
-
-        // பழைய Scene-களை மீண்டும் ஏற்றுதல்
-
-        try {
-
-            const savedScenes = JSON.parse(
-                localStorage.getItem("auraSceneSentences") || "[]"
-            );
-
-            if (Array.isArray(savedScenes)) {
-                sceneSentences = savedScenes;
-            }
-
-        } catch(error) {
-            sceneSentences = [];
-        }
-
-        renderAllScenes();
-
-    } catch(error) {
-
-        console.error(error);
-
-        alert("Database initialization failed!");
-
-    }
-
-});
+            "Character தேர்வு செய்த பி
