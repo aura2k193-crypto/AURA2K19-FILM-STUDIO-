@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090914">
+
+    <title>AURA-2K19 FILM STUDIO</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="header">
+    <div class="logo">
+        🎬 AURA-2K19
+        <span>FILM STUDIO</span>
+    </div>
+
+    <button id="languageBtn">தமிழ் / English</button>
+</header>
+
+<div class="welcome">
+    <h1>Welcome to AURA-2K19</h1>
+    <h2>உங்கள் கற்பனை... உங்கள் திரைப்படம்!</h2>
+    <p>AI Powered Movie Making Studio</p>
+
+    <button class="create-btn" onclick="showPanel('script')">
+        + Create New Movie
+    </button>
+</div>
+
+<nav class="navigation">
+
+    <button class="tab active" onclick="showPanel('dashboard')">
+        🏠 Dashboard
+    </button>
+
+    <button class="tab" onclick="showPanel('script')">
+        📝 Script
+    </button>
+
+    <button class="tab" onclick="showPanel('characters')">
+        👥 Characters
+    </button>
+
+    <button class="tab" onclick="showPanel('voice')">
+        🎙️ Voice
+    </button>
+
+    <button class="tab" onclick="showPanel('scenes')">
+        🎬 Scenes
+    </button>
+
+    <button class="tab" onclick="showPanel('editor')">
+        ✂️ Editor
+    </button>
+
+    <button class="tab" onclick="showPanel('preview')">
+        ▶️ Preview
+    </button>
+
+    <button class="tab" onclick="showPanel('export')">
+        💾 Export
+    </button>
+
+</nav>
+
+<main>
+
+<section id="dashboard" class="panel active">
+
+    <h2>🎬 Movie Dashboard</h2>
+    <p>உங்கள் திரைப்படப் பயணத்தை இங்கே தொடங்குங்கள்.</p>
+
+    <div class="cards">
+
+        <div class="card" onclick="showPanel('script')">
+            📝
+            <h3>Script Studio</h3>
+            <p>Write or Upload Story</p>
+        </div>
+
+        <div class="card" onclick="showPanel('characters')">
+            👥
+            <h3>Character Studio</h3>
+            <p>Create Your Characters</p>
+        </div>
+
+        <div class="card" onclick="showPanel('voice')">
+            🎙️
+            <h3>Voice Studio</h3>
+            <p>Tamil Voice & Dialogue</p>
+        </div>
+
+        <div class="card" onclick="showPanel('scenes')">
+            🎬
+            <h3>Scene Generator</h3>
+            <p>Create Movie Scenes</p>
+        </div>
+
+        <div class="card" onclick="showPanel('editor')">
+            ✂️
+            <h3>Video Editor</h3>
+            <p>Edit Your Movie</p>
+        </div>
+
+        <div class="card" onclick="showPanel('preview')">
+            ▶️
+            <h3>Movie Preview</h3>
+            <p>Watch Your Movie</p>
+        </div>
+
+    </div>
+
+</section>
+
+<section id="script" class="panel">
+
+    <h2>📝 Script Studio / கதை உருவாக்கம்</h2>
+
+    <input type="text" id="movieTitle"
+    placeholder="Enter Movie Title / படத்தின் பெயர்">
+
+    <textarea id="story"
+    placeholder="Write your movie story here... / உங்கள் கதையை எழுதுங்கள்..."
+    rows="10"></textarea>
+
+    <label>Upload Script / கதையை Upload செய்யுங்கள்</label>
+
+    <input type="file" id="scriptFile"
+    accept=".txt,.doc,.docx,.pdf">
+
+    <button onclick="saveScript()">Save Script</button>
+
+</section>
+
+<section id="characters" class="panel">
+
+    <h2>👥 Character Studio / கதாபாத்திரங்கள்</h2>
+
+    <p>உங்களுக்குத் தேவையான கதாபாத்திரங்களைச் சேர்க்கவும்.</p>
+
+    <input type="text" id="characterName"
+    placeholder="Character Name / கதாபாத்திரத்தின் பெயர்">
+
+    <label>Upload Character Photo / புகைப்படம்</label>
+
+    <input type="file" id="characterPhoto"
+    accept="image/*">
+
+    <button onclick="addCharacter()">+ Add Character</button>
+
+    <div id="characterList"></div>
+
+</section>
+
+<section id="voice" class="panel">
+
+    <h2>🎙️ Voice Studio / குரல் அமைப்பு</h2>
+
+    <select id="voiceLanguage">
+        <option value="ta-IN">Tamil / தமிழ்</option>
+        <option value="en-US">English</option>
+    </select>
+
+    <textarea id="dialogue"
+    placeholder="Enter Character Dialogue / வசனத்தை எழுதுங்கள்..."
+    rows="5"></textarea>
+
+    <button onclick="speakDialogue()">▶ Play Voice</button>
+
+</section>
+
+<section id="scenes" class="panel">
+
+    <h2>🎬 Scene Generator</h2>
+
+    <p>Automatic Movie Scene Generation</p>
+
+    <button onclick="generateScenes()">
+        Generate Scenes
+    </button>
+
+    <div id="sceneList"></div>
+
+</section>
+
+<section id="editor" class="panel">
+
+    <h2>✂️ Video Editor</h2>
+
+    <p>Movie Editing Studio</p>
+
+    <input type="file" id="editVideo" accept="video/*">
+
+    <video id="editorPreview" controls
+    style="width:100%;max-height:300px;"></video>
+
+</section>
+
+<section id="preview" class="panel">
+
+    <h2>▶️ Movie Preview</h2>
+
+    <video id="moviePreview" controls
+    style="width:100%;max-height:400px;">
+    </video>
+
+    <p>Watch your movie before exporting.</p>
+
+</section>
+
+<section id="export" class="panel">
+
+    <h2>💾 Export Movie</h2>
+
+    <p>Movie Duration: Maximum 10 Minutes</p>
+
+    <select id="resolution">
+        <option value="720p">720p HD</option>
+        <option value="1080p">1080p Full HD</option>
+    </select>
+
+    <button onclick="exportMovie()">
+        Download Movie
+    </button>
+
+</section>
+
+</main>
+
+<footer>
+    <p>© 2026 AURA-2K19 FILM STUDIO</p>
+    <p>Your Imagination. Your Characters. Your Cinema.</p>
+</footer>
+
+<script src="app.js"></script>
+
+</body>
+</html>
