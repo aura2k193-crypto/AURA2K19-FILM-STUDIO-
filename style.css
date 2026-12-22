@@ -521,3 +521,63 @@ main {
 }
 
 }
+/* ===============================
+   AI SCENE IMAGE GENERATION
+=============================== */
+
+.scene-image-section {
+    margin-top: 18px;
+    padding: 15px;
+    background: #15152b;
+    border: 1px solid #34345c;
+    border-radius: 12px;
+}
+
+.generate-scene-image {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background: linear-gradient(135deg, #713cff, #a12cff);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.generate-scene-image:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.scene-image-preview {
+    width: 100%;
+    margin-top: 15px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #090914;
+}
+
+.scene-image-preview img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.download-scene-image {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 16px;
+    background: #16a36a;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+.scene-image-status {
+    margin-top: 10px;
+    color: #c5b8ff;
+    font-size: 13px;
+}
