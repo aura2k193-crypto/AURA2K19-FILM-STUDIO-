@@ -276,7 +276,10 @@ async function sendAuraMessage() {
     );
 
     const data = await response.json();
-    loading.textContent = "AURA AI: " + (data.response || data.result || "No response received.");
+    const answer = data.response || data.result || data;
+loading.textContent = "AURA AI: " + (
+  typeof answer === "string" ? answer : JSON.stringify(answer)
+);
   } catch (error) {
     loading.textContent = "Connection error. Please try again.";
   }
