@@ -276,9 +276,23 @@ async function sendAuraMessage() {
     );
 
     const data = await response.json();
-    const answer = data.response?.choices?.[0]?.message?.content || data.result?.choices?.[0]?.message?.content || data.response?.response || data.response || data.result || data;
-loading.textContent = "AURA AI: " + (
-  typeof answer === "string" ? answer : JSON.stringify(answer)
+    let answer = data.response || data.result || data;
+
+if (typeof answer === "string") {
+  try {
+    answer = JSON.parse(answer);
+  } catch (e) {}
+}
+
+if (answer.choices) {
+  answer = answer.choices[0].message.content;
+} else if (answer.response) {
+  answer = answer.response;
+} else {
+  answer = JSON.stringify(answer);
+}
+
+loading.textContent = "AURA AI: " + answer;
 );
   } catch (error) {
     loading.textContent = "Connection error. Please try again.";
