@@ -276,7 +276,7 @@ async function sendAuraMessage() {
     );
 
     const data = await response.json();
-    const answer = data.response || data.result || data;
+    const answer = data.response?.choices?.[0]?.message?.content || data.result?.choices?.[0]?.message?.content || data.response?.response || data.response || data.result || data;
 loading.textContent = "AURA AI: " + (
   typeof answer === "string" ? answer : JSON.stringify(answer)
 );
