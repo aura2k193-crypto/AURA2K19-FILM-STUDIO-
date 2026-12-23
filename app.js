@@ -1358,7 +1358,7 @@ ${parts[i]}
 Previous story:
 ${fullStory}
 
-Write approximately 500-700 Tamil words for this part.
+Write approximately 250-350 Tamil words for this part.
 Maintain continuity with previous parts.
 Do not repeat previous content.
 Do not stop before completing this part.
