@@ -1170,3 +1170,139 @@ if (document.readyState === "loading") {
     initializeApp();
 
 }
+// ==========================================
+// AURA AI MOVIE STORY GENERATOR
+// ==========================================
+
+function setupMovieStoryGenerator() {
+
+    const panel = document.getElementById("script");
+
+    if (!panel || document.getElementById("aura-story-generator")) return;
+
+    const section = document.createElement("div");
+
+    section.id = "aura-story-generator";
+
+    section.style.cssText =
+        "padding:20px;margin:20px 0;background:#17172a;color:white;border-radius:15px;";
+
+    section.innerHTML = `
+        <h2>🎬 AURA AI MOVIE STORY GENERATOR</h2>
+
+        <p>Choose Movie Genre:</p>
+
+        <select id="auraGenre" style="width:100%;padding:12px;">
+            <option>Action</option>
+            <option>Love</option>
+            <option>Comedy</option>
+            <option>Horror</option>
+            <option>Thriller</option>
+            <option>Fantasy</option>
+            <option>Science Fiction</option>
+            <option>Family Drama</option>
+        </select>
+
+        <p>Enter Your Movie Idea:</p>
+
+        <textarea id="auraIdea"
+        placeholder="உங்கள் திரைப்படக் கதையின் சிறிய ஐடியாவை எழுதுங்கள்..."
+        rows="5" style="width:100%;padding:12px;"></textarea>
+
+        <button id="auraGenerateStory"
+        style="padding:14px;background:#7c3aed;color:white;border:0;border-radius:8px;width:100%;">
+        ✨ GENERATE FULL MOVIE STORY
+        </button>
+
+        <p id="auraStoryStatus"></p>
+    `;
+
+    panel.insertBefore(section, panel.firstChild);
+
+    document.getElementById("auraGenerateStory")
+    .addEventListener("click", generateAuraMovieStory);
+}
+
+async function generateAuraMovieStory() {
+
+    const genre = document.getElementById("auraGenre").value;
+    const idea = document.getElementById("auraIdea").value.trim();
+    const status = document.getElementById("auraStoryStatus");
+    const button = document.getElementById("auraGenerateStory");
+
+    if (!idea) {
+        alert("முதலில் உங்கள் கதை ஐடியாவை எழுதுங்கள்.");
+        return;
+    }
+
+    button.disabled = true;
+    status.textContent = "🎬 AURA AI உங்கள் திரைப்படக் கதையை எழுதுகிறது...";
+
+    try {
+
+        const response = await fetch(
+            "https://aura2k19-ai.aura2k19-3.workers.dev",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: `You are AURA AI, a professional Indian movie screenwriter.
+Write a complete original ${genre} movie story in Tamil.
+Story idea: ${idea}
+Include movie title, characters, beginning, interval twist, climax and ending.
+Write in detailed cinematic Tamil.`
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("AI server error: " + response.status);
+        }
+
+        const data = await response.json();
+
+        let answer = data.response || data.result || data;
+
+        if (typeof answer === "string") {
+            try {
+                answer = JSON.parse(answer);
+            } catch (e) {}
+        }
+
+        if (answer.choices) {
+            answer = answer.choices[0].message.content;
+        } else if (answer.response) {
+            answer = answer.response;
+        }
+
+        if (typeof answer !== "string") {
+            throw new Error("AI response format error");
+        }
+
+        document.getElementById("movieTitle").value =
+            genre + " Movie";
+
+        document.getElementById("story").value = answer;
+
+        localStorage.setItem("aura_movie_title", genre + " Movie");
+        localStorage.setItem("aura_movie_story", answer);
+
+        status.textContent = "✅ உங்கள் திரைப்படக் கதை உருவாக்கப்பட்டு Script Studio-வில் சேமிக்கப்பட்டது!";
+
+    } catch (error) {
+
+        console.error(error);
+        status.textContent = "❌ கதை உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";
+
+    }
+
+    button.disabled = false;
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupMovieStoryGenerator);
+} else {
+    setupMovieStoryGenerator();
+}
