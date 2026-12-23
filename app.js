@@ -1257,11 +1257,13 @@ Write in detailed cinematic Tamil.`
             }
         );
 
-        if (!response.ok) {
-            throw new Error("AI server error: " + response.status);
-        }
-
         const data = await response.json();
+
+if (!response.ok) {
+    throw new Error(data.error || "AI server error: " + response.status);
+}
+
+        
 
         let answer = data.response || data.result || data;
 
