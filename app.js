@@ -1410,9 +1410,7 @@ Do not stop before completing this part.
 
         console.error(error);
 
-        status.textContent =
-            "⚠️ கதை பகுதி " + (fullStory ? "முடிவடையவில்லை" : "உருவாகவில்லை") +
-            ". மீண்டும் முயற்சிக்கவும்.";
+        status.textContent = "❌ உண்மையான பிழை: " + (error.message || String(error));
 
     }
 
