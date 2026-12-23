@@ -240,3 +240,47 @@
 
 </body>
 </html>
+<!-- AURA AI CHAT -->
+<section id="aura-ai-chat" style="padding:20px;background:#111827;color:white;border-radius:15px;margin:20px;">
+  <h2>🤖 AURA AI ASSISTANT</h2>
+  <div id="aura-chat-box" style="height:300px;overflow-y:auto;background:#1f2937;padding:12px;border-radius:10px;margin-bottom:12px;">
+    <p>AURA AI: Hello! I am ready to create your film.</p>
+  </div>
+  <input id="aura-message" type="text" placeholder="Ask AURA AI..." style="width:75%;padding:12px;border-radius:8px;">
+  <button onclick="sendAuraMessage()" style="padding:12px;background:#7c3aed;color:white;border:0;border-radius:8px;">SEND</button>
+</section>
+
+<script>
+async function sendAuraMessage() {
+  const input = document.getElementById("aura-message");
+  const box = document.getElementById("aura-chat-box");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  box.innerHTML += `<p><b>You:</b> ${message.replace(/</g, "&lt;")}</p>`;
+  input.value = "";
+
+  const loading = document.createElement("p");
+  loading.textContent = "AURA AI is thinking...";
+  box.appendChild(loading);
+
+  try {
+    const response = await fetch(
+      "https://aura2k19-ai.aura2k19-3.workers.dev",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+      }
+    );
+
+    const data = await response.json();
+    loading.textContent = "AURA AI: " + (data.response || data.result || "No response received.");
+  } catch (error) {
+    loading.textContent = "Connection error. Please try again.";
+  }
+
+  box.scrollTop = box.scrollHeight;
+}
+</script>
