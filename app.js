@@ -1375,21 +1375,42 @@ Do not stop before completing this part.
 
             let answer = data.response || data.result || data;
 
-            if (typeof answer === "string") {
-                try {
-                    answer = JSON.parse(answer);
-                } catch (e) {}
+for (let j = 0; j < 3; j++) {
+    if (typeof answer === "string") {
+        try {
+            const parsed = JSON.parse(answer);
+
+            if (typeof parsed === "string") {
+                answer = parsed;
+                continue;
             }
 
-            if (answer.choices) {
-                answer = answer.choices[0].message.content;
-            } else if (answer.response) {
-                answer = answer.response;
-            }
+            answer =
+                parsed.response ||
+                parsed.generated_text ||
+                parsed.text ||
+                parsed.content ||
+                parsed.choices?.[0]?.message?.content ||
+                answer;
+        } catch (e) {
+            break;
+        }
+    } else if (answer && typeof answer === "object") {
+        answer =
+            answer.response ||
+            answer.generated_text ||
+            answer.text ||
+            answer.content ||
+            answer.choices?.[0]?.message?.content ||
+            JSON.stringify(answer);
+    } else {
+        break;
+    }
+}
 
-            if (typeof answer !== "string") {
-                throw new Error("Invalid AI response");
-            }
+if (typeof answer !== "string" || !answer.trim()) {
+    throw new Error("AI response is empty");
+}
 
             fullStory += "\n\n" + answer;
 
