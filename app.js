@@ -1294,7 +1294,7 @@ Write in detailed cinematic Tamil.`
     } catch (error) {
 
         console.error(error);
-        status.textContent = "❌ கதை உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";
+        status.textContent = "❌ பிழை: " + (error.message || error);
 
     }
 
