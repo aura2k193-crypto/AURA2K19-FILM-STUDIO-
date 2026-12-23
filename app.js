@@ -1306,3 +1306,115 @@ if (document.readyState === "loading") {
 } else {
     setupMovieStoryGenerator();
 }
+// AURA AI - FOUR PART MOVIE STORY GENERATOR
+
+async function generateAuraMovieStory() {
+
+    const genre = document.getElementById("auraGenre").value;
+    const idea = document.getElementById("auraIdea").value.trim();
+    const status = document.getElementById("auraStoryStatus");
+    const button = document.getElementById("auraGenerateStory");
+
+    if (!idea) {
+        alert("முதலில் உங்கள் கதை ஐடியாவை எழுதுங்கள்.");
+        return;
+    }
+
+    button.disabled = true;
+
+    const parts = [
+        "PART 1 - Introduce the world, hero, heroine, important characters and the beginning of the conflict.",
+        "PART 2 - Develop the story, introduce challenges, suspense and emotional moments.",
+        "PART 3 - Create a powerful interval twist and reveal major secrets. Build towards the climax.",
+        "PART 4 - Write an exciting cinematic climax, resolve all conflicts and give a satisfying ending."
+    ];
+
+    let fullStory = "";
+
+    try {
+
+        for (let i = 0; i < parts.length; i++) {
+
+            status.textContent =
+                "🎬 AURA AI கதை எழுதுகிறது... பகுதி " + (i + 1) + " / 4";
+
+            const response = await fetch(
+                "https://aura2k19-ai.aura2k19-3.workers.dev",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: `
+You are a professional Indian film screenwriter.
+
+Write an original ${genre} movie story in detailed natural Tamil.
+
+Movie idea: ${idea}
+
+${parts[i]}
+
+Previous story:
+${fullStory}
+
+Write approximately 500-700 Tamil words for this part.
+Maintain continuity with previous parts.
+Do not repeat previous content.
+Do not stop before completing this part.
+`
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Server error: " + response.status);
+            }
+
+            const data = await response.json();
+
+            let answer = data.response || data.result || data;
+
+            if (typeof answer === "string") {
+                try {
+                    answer = JSON.parse(answer);
+                } catch (e) {}
+            }
+
+            if (answer.choices) {
+                answer = answer.choices[0].message.content;
+            } else if (answer.response) {
+                answer = answer.response;
+            }
+
+            if (typeof answer !== "string") {
+                throw new Error("Invalid AI response");
+            }
+
+            fullStory += "\n\n" + answer;
+
+            localStorage.setItem("aura_movie_story", fullStory);
+
+            document.getElementById("story").value = fullStory;
+        }
+
+        document.getElementById("movieTitle").value =
+            genre + " Movie";
+
+        localStorage.setItem("aura_movie_title", genre + " Movie");
+
+        status.textContent =
+            "✅ முழுத் திரைப்படக் கதையும் வெற்றிகரமாக உருவாக்கப்பட்டது!";
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+            "⚠️ கதை பகுதி " + (fullStory ? "முடிவடையவில்லை" : "உருவாகவில்லை") +
+            ". மீண்டும் முயற்சிக்கவும்.";
+
+    }
+
+    button.disabled = false;
+}
