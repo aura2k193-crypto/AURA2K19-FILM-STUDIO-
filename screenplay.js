@@ -278,7 +278,7 @@ Produce the screenplay in ${language}.
         try {
 
             const response = await fetch(
-                "https://aurak2k19-ai.aura2k19-3.workers.dev",
+                https://aura2k19-ai.aura2k19-3.workers.dev
                 {
                     method: "POST",
 
