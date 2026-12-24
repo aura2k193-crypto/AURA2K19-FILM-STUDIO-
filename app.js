@@ -1351,11 +1351,48 @@ async function generateAuraMovieStory() {
     button.disabled = true;
 
     const parts = [
-        "PART 1 - Introduce the world, hero, heroine, important characters and the beginning of the conflict.",
-        "PART 2 - Develop the story, introduce challenges, suspense and emotional moments.",
-        "PART 3 - Create a powerful interval twist and reveal major secrets. Build towards the climax.",
-        "PART 4 - Write an exciting cinematic climax, resolve all conflicts and give a satisfying ending."
-    ];
+    `PART 1 — WORLD & CHARACTER INTRODUCTION
+
+திரைப்படத்தின் உலகத்தை அறிமுகப்படுத்துங்கள்.
+கதாநாயகன், கதாநாயகி, வில்லன் மற்றும் முக்கிய கதாபாத்திரங்களின் பெயர், வயது, தோற்றம், குணாதிசயம் ஆகியவற்றை அறிமுகப்படுத்துங்கள்.
+
+ஒவ்வொரு காட்சிக்கும்:
+SCENE NUMBER:
+LOCATION:
+TIME:
+VISUAL DESCRIPTION:
+CAMERA ANGLE:
+ACTION:
+CHARACTER DIALOGUES:
+BGM:
+SOUND EFFECTS:
+
+கதையின் தொடக்கத்தையும் முதல் முக்கிய மோதலையும் உருவாக்குங்கள்.`,
+
+    `PART 2 — STORY DEVELOPMENT
+
+முதல் பகுதியில் அறிமுகமான அதே கதாபாத்திரங்களுடன் கதையைத் தொடருங்கள்.
+புதிய சவால்கள், காதல், உணர்ச்சி, மோதல்கள் மற்றும் திருப்பங்களை உருவாக்குங்கள்.
+
+ஒவ்வொரு காட்சிக்கும் முழுமையான Scene Description, Camera Angle, Action, இயல்பான தமிழ் வசனங்கள், BGM மற்றும் Sound Effects எழுதுங்கள்.`,
+
+    `PART 3 — INTERVAL TWIST
+
+கதையின் மிகப்பெரிய ரகசியத்தை வெளிப்படுத்துங்கள்.
+பார்வையாளர்களை ஆச்சரியப்படுத்தும் வலுவான திருப்பத்தை உருவாக்குங்கள்.
+உணர்ச்சிகரமான மற்றும் பிரம்மாண்டமான Interval Block அமைக்குங்கள்.
+
+ஒவ்வொரு காட்சிக்கும் Screenplay, Camera Details, Action மற்றும் முழுமையான தமிழ் வசனங்கள் எழுதுங்கள்.`,
+
+    `PART 4 — CLIMAX & ENDING
+
+கதையின் அனைத்து முக்கிய பிரச்சினைகளுக்கும் தீர்வு கொடுங்கள்.
+வில்லனுக்கும் கதாநாயகனுக்கும் இடையே வலுவான இறுதிப்போரை உருவாக்குங்கள்.
+உணர்ச்சிகரமான Climax மற்றும் மனதில் நிற்கும் இறுதிக்காட்சியை எழுதுங்கள்.
+
+ஒவ்வொரு காட்சிக்கும் முழுமையான Screenplay, Camera Angles, Action, தமிழ் வசனங்கள், BGM மற்றும் Sound Effects எழுதுங்கள்.
+கதையை முழுமையாக முடிக்கவும்.`
+];
 
     let fullStory = "";
 
