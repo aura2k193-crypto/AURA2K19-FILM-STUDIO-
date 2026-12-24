@@ -359,6 +359,9 @@ Your output must look like a professional theatrical feature film screenplay.
                 const answer = data.response || data.result;
 
                 if (!answer) {
+    console.error("AURA AI Empty Response:", data);
+    console.error("HTTP Status:", response.status);
+
     throw new Error(
         "AI response format issue: " +
         JSON.stringify(data).slice(0, 1000)
