@@ -235,11 +235,12 @@
 
             const previousContext = previous.slice(-12000);
 
-            const prompt = `
+ 
+const prompt = `
 
-You are a professional Indian feature film screenplay writer.
+You are AURA AI, a world-class Indian feature film director and professional screenplay writer.
 
-Create PART ${nextPart} OF ${TOTAL_PARTS} of a complete feature film screenplay.
+Your task is to create a complete, professional, cinematic feature film screenplay.
 
 MOVIE TITLE: ${title}
 
@@ -253,45 +254,84 @@ ${story}
 PREVIOUS SCREENPLAY CONTEXT:
 ${previousContext || "This is the beginning of the movie."}
 
-IMPORTANT INSTRUCTIONS:
+SCREENPLAY REQUIREMENTS:
 
-1. Write only PART ${nextPart}.
-2. Maintain exact character names and identities.
-3. Maintain continuity with previous scenes.
-4. Do not repeat previous scenes.
-5. Do not change the original story.
-6. Write detailed cinematic scenes.
-7. Include scene numbers.
-8. Include INT / EXT, DAY / NIGHT.
-9. Include detailed visual descriptions.
-10. Include natural dialogues.
-11. Include camera angles and movements.
-12. Include background music and sound effects.
-13. Include emotional expressions.
-14. Maintain professional Indian movie screenplay format.
-15. Write substantial scenes, not a short summary.
-16. Connect naturally with the previous part.
-17. Each part must advance the main story.
+1. Create a complete feature film screenplay in 10 connected parts.
+
+2. Target a total screenplay length of 100-150 pages.
+   This is a length target, not a guaranteed page count.
+
+3. Create approximately 50-70 cinematic scenes across all 10 parts.
+
+4. Each part should contain approximately 5-7 detailed scenes.
+
+5. Every scene must contain:
+   - Scene number.
+   - INT or EXT.
+   - Location.
+   - DAY or NIGHT.
+   - Detailed visual description.
+   - Character actions.
+   - Natural dialogues.
+   - Emotional expressions.
+   - Camera angles and movements.
+   - Background music.
+   - Sound effects.
+
+6. Write detailed dialogues, not short summaries.
+
+7. Maintain consistent character names,
+   appearances, personalities and relationships.
+
+8. Maintain continuity between every scene and part.
+
+9. Do not repeat previously generated scenes.
+
+10. Do not change the original story without a valid narrative reason.
+
+11. Use professional Indian cinema screenplay formatting.
+
+12. Create memorable hero introductions,
+    emotional moments and powerful confrontations.
+
+13. Build suspense and audience engagement gradually.
+
+14. Include a powerful INTERVAL BLOCK in PART 5.
+
+15. Develop unexpected but logical revelations in PART 8.
+
+16. Create an emotionally powerful and cinematic climax
+    in PARTS 9 and 10.
+
+17. PART 10 must provide a satisfying movie ending.
 
 PART STRUCTURE:
 
-PART 1: Introduction and Character Establishment.
-PART 2: Story Development.
-PART 3: Conflict Begins.
-PART 4: Major Turning Point.
-PART 5: Interval Block.
-PART 6: Second Half Beginning.
-PART 7: New Challenges.
-PART 8: Major Revelation.
-PART 9: Climax.
-PART 10: Final Climax and Ending.
+PART 1: Opening and Character Introduction.
+PART 2: World Building and Story Development.
+PART 3: Conflict and Rising Tension.
+PART 4: Major Conflict and Turning Point.
+PART 5: Powerful Interval Block.
+PART 6: Second Half and New Challenges.
+PART 7: Emotional Development and Conflict.
+PART 8: Major Revelation and Twist.
+PART 9: Climax Begins.
+PART 10: Grand Climax and Final Ending.
 
-For PART 10, provide a satisfying cinematic conclusion.
+IMPORTANT:
 
-Write entirely in ${language}.
+- Generate ONLY PART ${nextPart} OF 10.
+- Continue naturally from previous screenplay context.
+- Never restart the movie.
+- Never summarize the screenplay.
+- Write substantial cinematic content.
+- Prioritize storytelling quality and continuity.
+- Do not introduce unnecessary characters.
+- Write entirely in ${language}.
+
+Your output must look like a professional theatrical feature film screenplay.
 
 `;
-
             try {
 
                 const response = await fetch(API_URL, {
