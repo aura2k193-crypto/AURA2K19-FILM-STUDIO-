@@ -1171,7 +1171,8 @@ if (document.readyState === "loading") {
 
 }
 // ==========================================
-// AURA AI MOVIE STORY GENERATOR
+// AURA AI - COMPLETE MOVIE STORY GENERATOR
+// VERSION 2.0
 // ==========================================
 
 function setupMovieStoryGenerator() {
@@ -1207,7 +1208,8 @@ function setupMovieStoryGenerator() {
 
         <textarea id="auraIdea"
         placeholder="உங்கள் திரைப்படக் கதையின் சிறிய ஐடியாவை எழுதுங்கள்..."
-        rows="5" style="width:100%;padding:12px;"></textarea>
+        rows="5"
+        style="width:100%;padding:12px;"></textarea>
 
         <button id="auraGenerateStory"
         style="padding:14px;background:#7c3aed;color:white;border:0;border-radius:8px;width:100%;">
@@ -1220,13 +1222,19 @@ function setupMovieStoryGenerator() {
     panel.insertBefore(section, panel.firstChild);
 
     document.getElementById("auraGenerateStory")
-    .addEventListener("click", generateAuraMovieStory);
+        .addEventListener("click", generateAuraMovieStory);
 }
+
+
+// ==========================================
+// FOUR PART MOVIE GENERATOR
+// ==========================================
 
 async function generateAuraMovieStory() {
 
     const genre = document.getElementById("auraGenre").value;
     const idea = document.getElementById("auraIdea").value.trim();
+
     const status = document.getElementById("auraStoryStatus");
     const button = document.getElementById("auraGenerateStory");
 
@@ -1236,218 +1244,92 @@ async function generateAuraMovieStory() {
     }
 
     button.disabled = true;
-    status.textContent = "🎬 AURA AI உங்கள் திரைப்படக் கதையை எழுதுகிறது...";
 
-    try {
+    let fullStory = "";
+    let storyBible = "";
+    let previousPartSummary = "";
 
-        const response = await fetch(
-            "https://aura2k19-ai.aura2k19-3.workers.dev",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    message: `
-நீங்கள் ஒரு சிறந்த இந்திய திரைப்படக் கதை எழுத்தாளர்.
-
-ஒரு முழுமையான, புதுமையான, கற்பனையான ${genre} திரைப்படக் கதையை இயல்பான தமிழில் எழுதுங்கள்.
-
-கதை யோசனை:
-${idea}
-
-முக்கிய விதிமுறைகள்:
-
-1. கதையில் வரும் அனைத்து கதாபாத்திரங்களுக்கும் புதுமையான கற்பனைப் பெயர்களை உருவாக்குங்கள்.
-2. கதாநாயகன், கதாநாயகி, வில்லன் மற்றும் மற்ற கதாபாத்திரங்களின் பெயர்களை ஒருமுறை தீர்மானித்த பிறகு மாற்றக்கூடாது.
-3. கதை ஒரே உலகத்தில், ஒரே காலகட்டத்தில் தொடர வேண்டும்.
-4. முந்தைய பகுதியில் நடந்த சம்பவங்களை மறக்காமல் தொடர்ந்து எழுதுங்கள்.
-5. தேவையில்லாத புதிய கதாபாத்திரங்களையும் சம்பவங்களையும் சேர்க்காதீர்கள்.
-6. இயல்பான, தெளிவான, அழகான தமிழ் மொழியில் எழுதுங்கள்.
-7. ஒரே சம்பவத்தை மீண்டும் மீண்டும் எழுதாதீர்கள்.
-8. கதையில் உணர்ச்சி, காதல், ஆக்ஷன், சஸ்பென்ஸ் மற்றும் எதிர்பாராத திருப்பங்கள் இருக்கட்டும்.
-9. திரைப்படக் கதை வடிவில் காட்சிகளை விவரியுங்கள்.
-10. முழுமையற்ற வாக்கியங்களுடன் கதையை நிறுத்தாதீர்கள்.
-
-${parts[i]}
-
-முந்தைய PART-களின் கதை:
-${fullStory || "இது முதல் PART. புதிய கதையைத் தொடங்குங்கள்."}
-
-முந்தைய PART-ன் சுருக்கம்:
-${previousPartSummary || "முதல் பகுதி."}
-
-CHARACTER CONTINUITY RULES:
-- கதாபாத்திரங்களின் பெயர், வயது, தோற்றம் மாறக்கூடாது.
-- கதாபாத்திரங்களின் உறவுகள் மற்றும் குணாதிசயங்கள் மாறக்கூடாது.
-- இறந்த கதாபாத்திரங்கள் மீண்டும் உயிருடன் தோன்றக்கூடாது.
-- ஒவ்வொரு PART-ம் முந்தைய PART முடிந்த இடத்திலிருந்து தொடர வேண்டும்.
-- ஏற்கெனவே நடந்த சம்பவங்களை மீண்டும் எழுதக்கூடாது.
-- TIME மற்றும் LOCATION தொடர்புகள் சரியாக இருக்க வேண்டும்.
-- கதையில் எந்த முரண்பாடும் இருக்கக்கூடாது.
-
-SCREENPLAY RULES:
-- ஒவ்வொரு PART-லும் 5 முதல் 7 SCENES எழுதுங்கள்.
-- ஒவ்வொரு காட்சிக்கும் முழுமையான விவரங்கள் கொடுங்கள்.
-- இயல்பான, தெளிவான தமிழில் வசனங்கள் எழுதுங்கள்.
-- காட்சிகளுக்கு ஏற்ற Action, Emotion, Suspense சேர்க்கவும்.
-- CAMERA ANGLE, BGM, SOUND EFFECTS குறிப்பிடவும்.
-- PART முடிவில் அடுத்த PART-க்கு வலுவான தொடர்ச்சி இருக்க வேண்டும்.
-
-CHARACTER REFERENCE:
-${storyBible}
-
-இந்த PART-க்கான கதையை மட்டும் எழுதுங்கள்.
-முந்தைய PART-களை மீண்டும் எழுதாதீர்கள்.
-விளக்கம், குறிப்புகள், JSON அல்லது சிந்தனை முறையை எழுதாதீர்கள்.
-கதையை முழுமையாக எழுதுங்கள்.
-விளக்கம், குறிப்புகள், JSON அல்லது உங்கள் சிந்தனை முறையை எழுதாதீர்கள்.
-`
-                })
-            }
-        );
-
-        const data = await response.json();
-
-if (!response.ok) {
-    throw new Error(data.error || "AI server error: " + response.status);
-}
-
-        
-
-        let answer = data.response || data.result || data;
-
-        if (typeof answer === "string") {
-            try {
-                answer = JSON.parse(answer);
-            } catch (e) {}
-        }
-
-        if (answer.choices) {
-            answer = answer.choices[0].message.content;
-        } else if (answer.response) {
-            answer = answer.response;
-        }
-
-        if (typeof answer !== "string") {
-            throw new Error("AI response format error");
-        }
-
-        document.getElementById("movieTitle").value =
-            genre + " Movie";
-
-        document.getElementById("story").value = answer;
-
-        localStorage.setItem("aura_movie_title", genre + " Movie");
-        localStorage.setItem("aura_movie_story", answer);
-
-        status.textContent = "✅ உங்கள் திரைப்படக் கதை உருவாக்கப்பட்டு Script Studio-வில் சேமிக்கப்பட்டது!";
-
-    } catch (error) {
-
-        console.error(error);
-        status.textContent = "❌ பிழை: " + (error.message || error);
-
-    }
-
-    button.disabled = false;
-}
-
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", setupMovieStoryGenerator);
-} else {
-    setupMovieStoryGenerator();
-}
-// AURA AI - FOUR PART MOVIE STORY GENERATOR
-
-async function generateAuraMovieStory() {
-
-    const genre = document.getElementById("auraGenre").value;
-    const idea = document.getElementById("auraIdea").value.trim();
-    const status = document.getElementById("auraStoryStatus");
-    const button = document.getElementById("auraGenerateStory");
-
-    if (!idea) {
-        alert("முதலில் உங்கள் கதை ஐடியாவை எழுதுங்கள்.");
-        return;
-    }
-
-    button.disabled = true;
+    const sceneRanges = [
+        "SCENE 1 முதல் SCENE 7 வரை",
+        "SCENE 8 முதல் SCENE 14 வரை",
+        "SCENE 15 முதல் SCENE 21 வரை",
+        "SCENE 22 முதல் SCENE 28 வரை"
+    ];
 
     const parts = [
-    `PART 1 — WORLD & CHARACTER INTRODUCTION
 
-திரைப்படத்தின் உலகம், காலம், இடம் மற்றும் முக்கிய பின்னணியை சுவாரஸ்யமாக அறிமுகப்படுத்துங்கள்.
+        // ==================================
+        // PART 1
+        // ==================================
 
-முக்கிய கதாபாத்திரங்கள்:
+        `PART 1 — WORLD & CHARACTER INTRODUCTION
+
+இந்தப் பகுதியில் திரைப்படத்தின் உலகம், பின்னணி, காலம் மற்றும் முக்கிய கதாபாத்திரங்களை அறிமுகப்படுத்துங்கள்.
+
+கதாபாத்திரங்கள்:
 - கதாநாயகன்
 - கதாநாயகி
 - வில்லன்
-- துணைக் கதாபாத்திரங்கள்
+- முக்கிய துணைக் கதாபாத்திரங்கள்.
 
-ஒவ்வொரு கதாபாத்திரத்திற்கும் பெயர், வயது, தோற்றம், குணாதிசயம், நோக்கம் மற்றும் உறவுகளை அறிமுகப்படுத்துங்கள்.
-
-மொத்தம் 5 முதல் 7 முழுமையான SCENES எழுதுங்கள்.
+ஒவ்வொருவருக்கும் பெயர், வயது, தோற்றம், குணாதிசயம், நோக்கம் மற்றும் உறவுகளைத் தெளிவாக உருவாக்குங்கள்.
 
 முதல் காட்சியிலேயே பார்வையாளர்களின் ஆர்வத்தைத் தூண்டும் Opening உருவாக்குங்கள்.
-கதாநாயகனின் வாழ்க்கை, நோக்கம் மற்றும் முக்கிய பிரச்சினையை அறிமுகப்படுத்துங்கள்.
-வில்லனின் நோக்கத்தையும் அவனுடைய ஆபத்தையும் காட்டுங்கள்.
-PART முடிவில் பெரிய பிரச்சினை அல்லது எதிர்பாராத திருப்பம் உருவாக்குங்கள்.
 
-ஒவ்வொரு காட்சிக்கும்:
-SCENE NUMBER:
-LOCATION:
-TIME:
-VISUAL DESCRIPTION:
-CAMERA ANGLE:
-ACTION:
-CHARACTER DIALOGUES:
-BGM:
-SOUND EFFECTS:
-TRANSITION:
+கதாநாயகனின் வாழ்க்கை, நோக்கம் மற்றும் அவனுக்கு எதிராக உருவாகும் பிரச்சினையை அறிமுகப்படுத்துங்கள்.
+
+வில்லனின் நோக்கத்தையும் ஆபத்தையும் காட்டுங்கள்.
+
+இந்தப் பகுதியின் முடிவில் கதையை அடுத்த கட்டத்திற்குக் கொண்டு செல்லும் பெரிய திருப்பம் இருக்க வேண்டும்.
+
+SCENE RANGE: SCENE 1 முதல் SCENE 7 வரை.
 
 `,
 
-    `PART 2 — STORY DEVELOPMENT & CONFLICT
+        // ==================================
+        // PART 2
+        // ==================================
 
-PART 1-ல் நடந்த சம்பவத்தின் தொடர்ச்சியாக கதையை எழுதுங்கள்.
+        `PART 2 — STORY DEVELOPMENT & CONFLICT
 
-மொத்தம் 5 முதல் 7 முழுமையான SCENES எழுதுங்கள்.
+PART 1 முடிந்த இடத்திலிருந்து கதையை நேரடியாகத் தொடருங்கள்.
 
 புதிய பிரச்சினைகள் மற்றும் சவால்களை உருவாக்குங்கள்.
+
 கதாபாத்திரங்களின் உறவுகளை ஆழப்படுத்துங்கள்.
-காதல், நட்பு, குடும்ப உணர்வு, துரோகம் போன்றவை கதைக்குப் பொருத்தமாக இருந்தால் சேர்க்கவும்.
+
+கதைக்குப் பொருத்தமான காதல், நட்பு, குடும்ப உணர்வு, துரோகம் போன்ற அம்சங்களைச் சேர்க்கலாம்.
+
 வில்லனின் திட்டங்களை மேலும் தீவிரப்படுத்துங்கள்.
-கதாநாயகன் எதிர்பாராத சிக்கல்களில் சிக்க வேண்டும்.
-ஒவ்வொரு காட்சியும் அடுத்த காட்சிக்கான காரணத்தைக் கொண்டிருக்க வேண்டும்.
-புதிய கதாபாத்திரங்களை அறிமுகப்படுத்தினால் அவற்றின் நோக்கத்தையும் விளக்குங்கள்.
 
-PART முடிவில் மிகப்பெரிய ஆபத்து அல்லது அதிர்ச்சியான திருப்பத்தை உருவாக்குங்கள்.
+கதாநாயகன் எதிர்பாராத சிக்கல்களை எதிர்கொள்ள வேண்டும்.
 
-ஒவ்வொரு காட்சிக்கும்:
-SCENE NUMBER:
-LOCATION:
-TIME:
-VISUAL DESCRIPTION:
-CAMERA ANGLE:
-ACTION:
-CHARACTER DIALOGUES:
-BGM:
-SOUND EFFECTS:
-TRANSITION:
+ஒவ்வொரு காட்சியும் கதையை முன்னோக்கி நகர்த்த வேண்டும்.
+
+ஏற்கெனவே நடந்த சம்பவங்களை மீண்டும் எழுதக்கூடாது.
+
+இந்தப் பகுதியின் முடிவில் மிகப்பெரிய ஆபத்து அல்லது அதிர்ச்சியான திருப்பம் இருக்க வேண்டும்.
+
+SCENE RANGE: SCENE 8 முதல் SCENE 14 வரை.
 
 `,
 
-    `PART 3 — BIG REVELATION & INTERVAL BLOCK
+        // ==================================
+        // PART 3
+        // ==================================
 
-முந்தைய இரண்டு பகுதிகளின் சம்பவங்களைத் தொடர்ந்து கதையை எழுதுங்கள்.
+        `PART 3 — BIG REVELATION & INTERVAL BLOCK
 
-மொத்தம் 5 முதல் 7 முழுமையான SCENES எழுதுங்கள்.
+PART 1 மற்றும் PART 2 சம்பவங்களின் தொடர்ச்சியாக கதையை எழுதுங்கள்.
 
-இதுவரை மறைக்கப்பட்ட மிகப்பெரிய ரகசியத்தை படிப்படியாக வெளிப்படுத்துங்கள்.
+இதுவரை மறைக்கப்பட்ட முக்கிய ரகசியங்களை படிப்படியாக வெளிப்படுத்துங்கள்.
+
 பார்வையாளர்கள் எதிர்பார்க்காத அதிர்ச்சியான உண்மையை வெளிப்படுத்துங்கள்.
+
 கதாநாயகனின் வாழ்க்கையை மாற்றும் சம்பவத்தை உருவாக்குங்கள்.
+
 வில்லனின் உண்மையான நோக்கம் அல்லது பின்னணியை வெளிப்படுத்துங்கள்.
+
 உணர்ச்சிகரமான மோதல்களையும் வலுவான வசனங்களையும் உருவாக்குங்கள்.
 
 PART முடிவில் பிரம்மாண்டமான INTERVAL BLOCK கட்டாயம் இடம்பெற வேண்டும்.
@@ -1456,26 +1338,38 @@ INTERVAL BLOCK:
 VISUAL DESCRIPTION:
 CAMERA ANGLE:
 ACTION:
+CHARACTER DIALOGUES:
 BGM:
 SOUND EFFECTS:
 INTERVAL TITLE:
 
-பார்வையாளர்கள் அடுத்த பகுதியைப் பார்க்க ஆவலாக இருக்கும் வகையில் Interval Twist அமைக்கவும்.
+Interval Twist பார்வையாளர்களை அடுத்த பகுதியைப் பார்க்க ஆவலாக வைக்க வேண்டும்.
+
+SCENE RANGE: SCENE 15 முதல் SCENE 21 வரை.
 
 `,
 
-    `PART 4 — CLIMAX & COMPLETE ENDING
+        // ==================================
+        // PART 4
+        // ==================================
 
-PART 3-ன் Interval சம்பவத்திலிருந்து கதையைத் தொடருங்கள்.
+        `PART 4 — CLIMAX & COMPLETE ENDING
 
-மொத்தம் 5 முதல் 7 முழுமையான SCENES எழுதுங்கள்.
+PART 3-ன் Interval சம்பவத்திலிருந்து கதையை நேரடியாகத் தொடருங்கள்.
 
 கதாநாயகன் தனது மிகப்பெரிய சவாலை எதிர்கொள்ள வேண்டும்.
+
 வில்லனின் திட்டங்களுக்கு இறுதித் தீர்வு கொடுக்க வேண்டும்.
+
 கதாநாயகனுக்கும் வில்லனுக்கும் இடையே வலுவான இறுதிப் போராட்டம் உருவாக்குங்கள்.
+
 Action, Emotion, Suspense மற்றும் Drama ஆகியவை கதைக்குப் பொருத்தமாக இருக்க வேண்டும்.
+
 முக்கிய கதாபாத்திரங்களின் கதைகளுக்கும் சரியான முடிவு கொடுக்க வேண்டும்.
+
 முன்பு அறிமுகப்படுத்திய ரகசியங்கள் மற்றும் பிரச்சினைகளுக்கு விளக்கம் கொடுக்க வேண்டும்.
+
+வில்லன் எளிதில் தோற்கக்கூடாது. Climax வலுவாகவும் நம்பகமாகவும் இருக்க வேண்டும்.
 
 இறுதியில்:
 - உணர்ச்சிகரமான Climax.
@@ -1483,7 +1377,68 @@ Action, Emotion, Suspense மற்றும் Drama ஆகியவை கத�
 - கதையின் முழுமையான தீர்வு.
 - THE END.
 
-ஒவ்வொரு காட்சிக்கும்:
+கதையை பாதியில் நிறுத்தாமல் முழுமையாக முடிக்கவும்.
+
+SCENE RANGE: SCENE 22 முதல் SCENE 28 வரை.
+
+`
+    ];
+
+
+    try {
+
+        // ==================================
+        // GENERATE ALL FOUR PARTS
+        // ==================================
+
+        for (let i = 0; i < parts.length; i++) {
+
+            status.textContent =
+                "🎬 AURA AI திரைப்படத்தை எழுதுகிறது... PART " +
+                (i + 1) + " / 4";
+
+            const message = `
+
+You are a professional Indian film director,
+screenwriter and Tamil dialogue writer.
+
+MOVIE GENRE:
+${genre}
+
+MOVIE IDEA:
+${idea}
+
+LANGUAGE RULES:
+
+- முழுக் கதையையும் இயல்பான, தெளிவான தமிழில் எழுதுங்கள்.
+- தமிழ் இலக்கணம் மற்றும் எழுத்துப்பிழைகளைச் சரிபாருங்கள்.
+- வசனங்கள் உண்மையான மனிதர்கள் பேசுவது போல இருக்க வேண்டும்.
+- தேவையற்ற ஆங்கில வார்த்தைகளைப் பயன்படுத்தாதீர்கள்.
+- SCENE, LOCATION, CAMERA ANGLE, BGM போன்ற தொழில்நுட்ப வார்த்தைகளை ஆங்கிலத்தில் பயன்படுத்தலாம்.
+
+CHARACTER CONTINUITY RULES:
+
+- PART 1-ல் நிர்ணயிக்கப்பட்ட கதாபாத்திரப் பெயர்களை மாற்றக்கூடாது.
+- வயது, தோற்றம், உறவுகள் மற்றும் குணாதிசயங்கள் மாறக்கூடாது.
+- ஒரே கதாபாத்திரத்திற்கு வேறு பெயர் உருவாக்கக்கூடாது.
+- இறந்த கதாபாத்திரங்கள் காரணமின்றி மீண்டும் உயிருடன் வரக்கூடாது.
+- புதிய கதாபாத்திரங்களைத் தேவையான காரணத்துடன் மட்டுமே அறிமுகப்படுத்துங்கள்.
+- கதாபாத்திரங்களின் உறவுகளில் முரண்பாடு இருக்கக்கூடாது.
+
+STORY CONTINUITY RULES:
+
+- ஒவ்வொரு PART-ம் முந்தைய PART முடிந்த இடத்திலிருந்து தொடர வேண்டும்.
+- முந்தைய காட்சிகளை மீண்டும் எழுதக்கூடாது.
+- நடந்த சம்பவங்களை மாற்றக்கூடாது.
+- கதையின் காலம் மற்றும் இடம் சரியாக இருக்க வேண்டும்.
+- ஒவ்வொரு காட்சிக்கும் அடுத்த காட்சிக்கும் தொடர்பு இருக்க வேண்டும்.
+- கதையின் முக்கிய ரகசியங்கள் சரியான நேரத்தில் வெளிப்பட வேண்டும்.
+- PART 4-ல் கதைக்கு முழுமையான முடிவு கொடுக்க வேண்டும்.
+
+SCREENPLAY FORMAT:
+
+ஒவ்வொரு காட்சிக்கும் கீழ்க்கண்ட வடிவத்தைப் பின்பற்றுங்கள்:
+
 SCENE NUMBER:
 LOCATION:
 TIME:
@@ -1495,186 +1450,229 @@ BGM:
 SOUND EFFECTS:
 TRANSITION:
 
-கதையை பாதியில் நிறுத்தாமல் முழுமையாக முடிக்கவும்.`
-];
+SCREENPLAY QUALITY:
 
-    let fullStory = "";
-let storyBible = "";
-let previousPartSummary = "";
+- ஒவ்வொரு காட்சியிலும் முழுமையான விவரங்கள் இருக்க வேண்டும்.
+- கதாபாத்திரங்களின் உணர்ச்சிகள் தெளிவாக வெளிப்பட வேண்டும்.
+- இயல்பான மற்றும் வலுவான வசனங்களை எழுதுங்கள்.
+- கதைக்குப் பொருத்தமான Action மற்றும் Suspense இருக்க வேண்டும்.
+- ஒரே வசனத்தையோ காட்சியையோ மீண்டும் எழுதாதீர்கள்.
+- சுருக்கமாக முடித்துவிடாமல் திரைக்கதையை விரிவாக எழுதுங்கள்.
+- முழுமையற்ற வாக்கியங்களை எழுதாதீர்கள்.
 
-    try {
+SCENE NUMBERING — VERY IMPORTANT:
 
-        for (let i = 0; i < parts.length; i++) {
+${sceneRanges[i]}
 
-            status.textContent =
-                "🎬 AURA AI கதை எழுதுகிறது... பகுதி " + (i + 1) + " / 4";
+இந்த PART-க்குக் கொடுக்கப்பட்ட SCENE NUMBER-களை மட்டுமே பயன்படுத்துங்கள்.
+
+முந்தைய PART-ன் Scene Number-களை மீண்டும் பயன்படுத்தக்கூடாது.
+
+ஒவ்வொரு PART-லும் சரியாக 7 SCENES எழுதுங்கள்.
+
+PART 3-ன் முடிவில் INTERVAL BLOCK சேர்க்க வேண்டும்.
+PART 4-ன் முடிவில் THE END கட்டாயம் இடம்பெற வேண்டும்.
+
+PREVIOUS PART ENDING:
+
+${previousPartSummary || "இது முதல் PART. புதிய கதையைத் தொடங்குங்கள்."}
+
+CHARACTER REFERENCE:
+
+${storyBible || "முதல் PART-ல் கதாபாத்திரங்களை உருவாக்குங்கள்."}
+
+PREVIOUS STORY INFORMATION:
+
+${i === 0 ? "இது முதல் PART." : "முந்தைய PART-ன் இறுதியில் நடந்த சம்பவங்களின் தொடர்ச்சியாக எழுதுங்கள்."}
+
+CURRENT PART:
+
+${parts[i]}
+
+இந்த PART-க்கான திரைக்கதையை மட்டும் எழுதுங்கள்.
+
+முந்தைய PART-களை மீண்டும் எழுதாதீர்கள்.
+
+விளக்கம், JSON அல்லது சிந்தனை முறையை எழுதாதீர்கள்.
+
+கொடுக்கப்பட்ட Scene Number வரிசையைப் பின்பற்றுங்கள்.
+
+இந்த PART-ஐ முழுமையாக முடித்த பிறகே பதிலை நிறுத்துங்கள்.
+
+`;
+
+
+            // ==================================
+            // SEND REQUEST TO AURA AI WORKER
+            // ==================================
 
             const response = await fetch(
                 "https://aura2k19-ai.aura2k19-3.workers.dev",
                 {
                     method: "POST",
+
                     headers: {
                         "Content-Type": "application/json"
                     },
+
                     body: JSON.stringify({
-                        message: `
-You are an award-winning Indian film director, screenwriter and dialogue writer.
-
-LANGUAGE RULES:
-- Write the complete story and all character dialogues in natural, grammatically correct Tamil.
-- Use English only for technical filmmaking terms such as SCENE, LOCATION, CAMERA ANGLE, SHOT TYPE, BGM, SOUND EFFECTS and TRANSITION.
-- Use clear, natural and grammatically correct modern Tamil.
-- Every Tamil sentence must have a clear meaning.
-- Use correct Tamil grammar, spelling and sentence structure.
-- Write dialogues like real people speaking in Tamil cinema.
-- Avoid machine-translated Tamil and unnatural expressions.
-- Never insert random words from unrelated languages.
-- Do not invent meaningless character names or locations.
-- Keep historical and fictional details logically consistent.
-- If an English technical term is necessary, use the correct English term.
-- Before completing each scene, check that every sentence is meaningful.
-- Rewrite any confusing or grammatically incorrect sentence before responding.
-- Never mix unrelated words or random languages.
-- Every dialogue must sound natural when spoken by a real actor.
-
-SCREENPLAY RULES:
-- Write in professional Indian cinema screenplay format.
-- Give every scene a unique scene number.
-- Include location, time, visual description, camera angles, character actions and dialogues.
-- Include suitable BGM and sound effects.
-- Give every scene a proper beginning and ending.
-- Maintain consistent character names, ages, relationships and personalities.
-CHARACTER CONSISTENCY:
-- Create a fixed character list in PART 1.
-- Never change a character's name in later parts.
-- Never change a character's age, gender or relationship.
-- Never create a duplicate character with a different name.
-- Do not introduce important new characters without a story reason.
-- Remember every character's role throughout all four parts.
-- If a character dies, do not bring them back without a logical explanation.
-- Keep the hero, heroine and villain identities consistent.
-- Maintain continuity across all four parts.
-- Never repeat previous scenes.
-SCENE CONTINUITY:
-- Every scene must connect logically to the previous scene.
-- Maintain the correct timeline and locations.
-- Characters must remember previous events.
-- Do not skip important story events.
-- Do not repeat dialogues or scenes.
-- Every scene must advance the story.
-- PART 2 must continue directly from PART 1.
-- PART 3 must continue directly from PART 2.
-- PART 4 must continue directly from PART 3.
-- PART 4 must provide a complete and satisfying ending.
-- Complete the requested part without cutting off the ending.
-FINAL QUALITY CHECK:
-- Check Tamil grammar before generating the final answer.
-- Check every dialogue for natural spoken Tamil.
-- Check all character names for consistency.
-- Check scene numbers and sequence.
-- Ensure every scene has a complete beginning, middle and ending.
-- Ensure every scene includes meaningful action and dialogue.
-- Never leave incomplete sentences.
-- Never output repeated paragraphs.
-- Never replace screenplay content with summaries.
-- Complete the entire requested part.
-
-QUALITY:
-- Create cinematic, emotional, realistic and engaging scenes.
-- Write powerful hero introductions and memorable dialogues.
-- Make the screenplay suitable for a professional film production.
-
-Movie idea: ${idea}
-
-${parts[i]}
-
-Previous story:
-${fullStory}
-
-Write approximately 250-350 Tamil words for this part.
-Maintain continuity with previous parts.
-Do not repeat previous content.
-Do not stop before completing this part.
-`
+                        message: message
                     })
                 }
             );
 
-            if (!response.ok) {
-                throw new Error("Server error: " + response.status);
-            }
 
             const data = await response.json();
 
-            let answer = data.response || data.result || data;
-
-for (let j = 0; j < 3; j++) {
-    if (typeof answer === "string") {
-        try {
-            const parsed = JSON.parse(answer);
-
-            if (typeof parsed === "string") {
-                answer = parsed;
-                continue;
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "AI Server Error: " + response.status
+                );
             }
 
-            answer =
-                parsed.response ||
-                parsed.generated_text ||
-                parsed.text ||
-                parsed.content ||
-                parsed.choices?.[0]?.message?.content ||
+
+            // ==================================
+            // READ AI RESPONSE
+            // ==================================
+
+            let answer = data.response || data.result || data;
+
+            for (let j = 0; j < 3; j++) {
+
+                if (typeof answer === "string") {
+
+                    try {
+
+                        const parsed = JSON.parse(answer);
+
+                        if (typeof parsed === "string") {
+                            answer = parsed;
+                            continue;
+                        }
+
+                        answer =
+                            parsed.response ||
+                            parsed.generated_text ||
+                            parsed.text ||
+                            parsed.content ||
+                            parsed.choices?.[0]?.message?.content ||
+                            answer;
+
+                    } catch (e) {
+                        break;
+                    }
+
+                } else if (answer && typeof answer === "object") {
+
+                    answer =
+                        answer.response ||
+                        answer.generated_text ||
+                        answer.text ||
+                        answer.content ||
+                        answer.choices?.[0]?.message?.content ||
+                        JSON.stringify(answer);
+
+                } else {
+                    break;
+                }
+            }
+
+
+            if (
+                typeof answer !== "string" ||
+                !answer.trim()
+            ) {
+                throw new Error("AI response is empty");
+            }
+
+
+            // ==================================
+            // SAVE CHARACTER REFERENCE
+            // ==================================
+
+            if (i === 0) {
+                storyBible = answer.slice(0, 2500);
+            }
+
+
+            // ==================================
+            // SAVE PREVIOUS PART ENDING
+            // ==================================
+
+            previousPartSummary = answer.slice(-1800);
+
+
+            // ==================================
+            // BUILD COMPLETE MOVIE STORY
+            // ==================================
+
+            fullStory +=
+                "\n\n" +
+                "========== PART " + (i + 1) + " ==========\n\n" +
                 answer;
-        } catch (e) {
-            break;
+
+
+            // ==================================
+            // SAVE TO LOCAL STORAGE
+            // ==================================
+
+            localStorage.setItem(
+                "aura_movie_story",
+                fullStory
+            );
+
+
+            document.getElementById("story").value = fullStory;
+
         }
-    } else if (answer && typeof answer === "object") {
-        answer =
-            answer.response ||
-            answer.generated_text ||
-            answer.text ||
-            answer.content ||
-            answer.choices?.[0]?.message?.content ||
-            JSON.stringify(answer);
-    } else {
-        break;
-    }
-}
 
-if (typeof answer !== "string" || !answer.trim()) {
-    throw new Error("AI response is empty");
-}
 
-            fullStory += "\n\n" + answer;
-
-// முதல் PART-ல் உள்ள Character Reference
-if (i === 0) {
-    storyBible = answer;
-}
-
-// முந்தைய PART-ன் இறுதிப் பகுதியை அடுத்த PART-க்கு வழங்குதல்
-previousPartSummary = answer.slice(-1200);
-
-localStorage.setItem("aura_movie_story", fullStory);
-
-document.getElementById("story").value = fullStory;
-        }
+        // ==================================
+        // FINAL MOVIE TITLE
+        // ==================================
 
         document.getElementById("movieTitle").value =
             genre + " Movie";
 
-        localStorage.setItem("aura_movie_title", genre + " Movie");
+        localStorage.setItem(
+            "aura_movie_title",
+            genre + " Movie"
+        );
+
 
         status.textContent =
-            "✅ முழுத் திரைப்படக் கதையும் வெற்றிகரமாக உருவாக்கப்பட்டது!";
+            "✅ நான்கு PART-களும் வெற்றிகரமாக உருவாக்கப்பட்டன!";
+
 
     } catch (error) {
 
         console.error(error);
 
-        status.textContent = "❌ உண்மையான பிழை: " + (error.message || String(error));
+        status.textContent =
+            "❌ பிழை: " + (error.message || String(error));
+
+    } finally {
+
+        button.disabled = false;
 
     }
 
-    button.disabled = false;
+}
+
+
+// ==========================================
+// INITIALIZE AURA MOVIE GENERATOR
+// ==========================================
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        setupMovieStoryGenerator
+    );
+
+} else {
+
+    setupMovieStoryGenerator();
+
 }
