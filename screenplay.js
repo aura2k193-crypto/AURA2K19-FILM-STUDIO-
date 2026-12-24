@@ -476,9 +476,9 @@ Write entirely in ${language}.
             }
 
             const blob = new Blob(
-                [output],
-                { type: "text/plain;charset=utf-8" }
-            );
+    ["\uFEFF", output],
+    { type: "text/plain;charset=utf-8" }
+);
 
             const url = URL.createObjectURL(blob);
 
