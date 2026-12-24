@@ -1,233 +1,245 @@
-// ========================================
-// AURA-2K19 FULL SCREENPLAY GENERATOR
-// ========================================
+// ============================================
+// AURA-2K19 SCREENPLAY STUDIO V2
+// 10 PART AI SCREENPLAY GENERATOR
+// ============================================
 
 (function () {
 
-    function createScreenplayStudio() {
+    const API_URL =
+        "https://aura2k19-ai.aura2k19-3.workers.dev";
 
-        if (document.getElementById("screenplay-panel")) {
-            return;
-        }
+    const TOTAL_PARTS = 10;
+
+    function initScreenplay() {
+
+        if (document.getElementById("screenplay-panel")) return;
 
         const nav = document.querySelector(".navigation");
         const main = document.querySelector("main");
 
         if (!nav || !main) return;
 
-        // Navigation Button
-
-        const navButton = document.createElement("button");
-
-        navButton.className = "tab";
-        navButton.textContent = "🎬 Screenplay";
-
-        navButton.onclick = function () {
-            document.querySelectorAll(".panel").forEach(p => {
-                p.classList.remove("active");
-            });
-
-            document.querySelectorAll(".tab").forEach(b => {
-                b.classList.remove("active");
-            });
-
-            panel.classList.add("active");
-            navButton.classList.add("active");
-        };
-
-        nav.appendChild(navButton);
-
-        // Screenplay Panel
+        const tab = document.createElement("button");
+        tab.className = "tab";
+        tab.textContent = "🎬 Screenplay";
 
         const panel = document.createElement("section");
-
         panel.id = "screenplay-panel";
         panel.className = "panel";
 
         panel.innerHTML = `
 
-            <h2>🎬 FULL SCREENPLAY GENERATOR</h2>
+        <h2>🎬 AURA FULL SCREENPLAY V2</h2>
 
-            <p>Convert your movie story into a
-            professional cinematic screenplay.</p>
+        <p>Professional AI Cinematic Screenplay Studio</p>
 
-            <label>Movie Title</label>
+        <label>Movie Title</label>
+        <input id="sp-title" placeholder="Enter Movie Title">
 
-            <input
-                id="sp-title"
-                type="text"
-                placeholder="Enter Movie Title"
-            >
+        <label>Movie Story</label>
+        <textarea id="sp-story" rows="12"
+        placeholder="Enter your complete movie story"></textarea>
 
-            <label>Movie Story</label>
+        <label>Screenplay Language</label>
 
-            <textarea
-                id="sp-story"
-                rows="12"
-                placeholder="Your movie story..."
-            ></textarea>
+        <select id="sp-language">
+            <option value="Tamil">Tamil</option>
+            <option value="English">English</option>
+            <option value="Tamil and English">Tamil + English</option>
+        </select>
 
-            <label>Screenplay Language</label>
+        <label>Screenplay Format</label>
 
-            <select id="sp-language">
-                <option value="Tamil">Tamil</option>
-                <option value="English">English</option>
-                <option value="Tamil and English">
-                    Tamil + English
-                </option>
-            </select>
+        <select id="sp-format">
+            <option value="Professional Film Screenplay">
+                Professional Screenplay
+            </option>
+            <option value="Detailed Cinematic Screenplay">
+                Detailed Cinematic Screenplay
+            </option>
+        </select>
 
-            <label>Screenplay Format</label>
+        <hr>
 
-            <select id="sp-format">
+        <h3>🎬 Generation Control</h3>
 
-                <option value="Professional Film Screenplay">
-                    Professional Screenplay
-                </option>
+        <button id="sp-generate">
+            🚀 START FULL SCREENPLAY
+        </button>
 
-                <option value="Detailed Cinematic Screenplay">
-                    Detailed Cinematic Screenplay
-                </option>
+        <button id="sp-next">
+            ➡️ GENERATE NEXT PART
+        </button>
 
-            </select>
+        <button id="sp-all">
+            🔥 GENERATE ALL 10 PARTS
+        </button>
 
-            <button id="sp-generate">
-                🎬 GENERATE FULL SCREENPLAY
-            </button>
+        <button id="sp-resume">
+            🔄 RESUME GENERATION
+        </button>
 
-            <p id="sp-status"></p>
+        <p id="sp-progress">Progress: 0 / 10</p>
 
-            <h3>📜 Screenplay Output</h3>
+        <p id="sp-status">Ready to generate.</p>
 
-            <textarea
-                id="sp-output"
-                rows="20"
-                placeholder="Your complete screenplay will appear here..."
-            ></textarea>
+        <hr>
 
-            <button id="sp-save">
-                💾 SAVE SCREENPLAY
-            </button>
+        <h3>📜 Screenplay Output</h3>
 
-            <button id="sp-download">
-                📥 DOWNLOAD SCREENPLAY
-            </button>
+        <textarea id="sp-output"
+        rows="25"
+        placeholder="Your complete screenplay will appear here..."></textarea>
+
+        <button id="sp-save">💾 SAVE SCREENPLAY</button>
+
+        <button id="sp-download">📥 DOWNLOAD SCREENPLAY</button>
+
+        <button id="sp-clear">🗑️ CLEAR PROJECT</button>
 
         `;
 
         main.appendChild(panel);
+        nav.appendChild(tab);
 
-        // Load Existing Story
+        const $ = id => document.getElementById(id);
 
-        const existingStory =
-            document.getElementById("story");
+        const existingStory = $("story");
+        const existingTitle = $("movieTitle");
 
-        const existingTitle =
-            document.getElementById("movieTitle");
-
-        document.getElementById("sp-story").value =
+        $("sp-story").value =
             existingStory ? existingStory.value : "";
 
-        document.getElementById("sp-title").value =
+        $("sp-title").value =
             existingTitle ? existingTitle.value : "";
 
-        // Generate Screenplay
+        // Restore saved project
 
-        document.getElementById("sp-generate")
-            .addEventListener("click", generateScreenplay);
+        function restoreProject() {
 
-        // Save Screenplay
+            const saved = localStorage.getItem(
+                "aura_screenplay_project_v2"
+            );
 
-        document.getElementById("sp-save")
-            .addEventListener("click", function () {
+            if (!saved) return;
 
-                const output =
-                    document.getElementById("sp-output").value;
+            try {
 
-                if (!output.trim()) {
-                    alert("Generate screenplay first!");
-                    return;
-                }
+                const project = JSON.parse(saved);
 
-                localStorage.setItem(
-                    "aura_screenplay",
-                    output
-                );
+                $("sp-output").value = project.output || "";
 
-                alert("Screenplay Saved Successfully!");
+                $("sp-title").value =
+                    project.title || $("sp-title").value;
 
-            });
+                $("sp-story").value =
+                    project.story || $("sp-story").value;
 
-        // Download Screenplay
+                $("sp-language").value =
+                    project.language || "Tamil";
 
-        document.getElementById("sp-download")
-            .addEventListener("click", function () {
+                $("sp-format").value =
+                    project.format || "Professional Film Screenplay";
 
-                const output =
-                    document.getElementById("sp-output").value;
+                window.spPart = project.part || 0;
 
-                if (!output.trim()) {
-                    alert("No screenplay available!");
-                    return;
-                }
+                updateProgress();
 
-                const blob = new Blob(
-                    [output],
-                    { type: "text/plain;charset=utf-8" }
-                );
-
-                const url = URL.createObjectURL(blob);
-
-                const link = document.createElement("a");
-
-                link.href = url;
-                link.download = "AURA-FULL-SCREENPLAY.txt";
-
-                link.click();
-
-                URL.revokeObjectURL(url);
-
-            });
-
-    }
-
-    // ========================================
-    // AI SCREENPLAY GENERATION
-    // ========================================
-
-    async function generateScreenplay() {
-
-        const title =
-            document.getElementById("sp-title").value.trim();
-
-        const story =
-            document.getElementById("sp-story").value.trim();
-
-        const language =
-            document.getElementById("sp-language").value;
-
-        const format =
-            document.getElementById("sp-format").value;
-
-        const status =
-            document.getElementById("sp-status");
-
-        const button =
-            document.getElementById("sp-generate");
-
-        const output =
-            document.getElementById("sp-output");
-
-        if (!story) {
-            alert("Please enter your movie story!");
-            return;
+            } catch (error) {
+                console.error(error);
+            }
         }
 
-        const prompt = `
-You are a professional Indian film screenplay writer.
+        window.spPart = 0;
+        window.spBusy = false;
 
-Convert the following movie story into a complete
-professional cinematic screenplay.
+        function updateProgress() {
+
+            $("sp-progress").textContent =
+                "Progress: " + window.spPart +
+                " / " + TOTAL_PARTS;
+
+        }
+
+        function saveProject() {
+
+            const project = {
+
+                title: $("sp-title").value,
+                story: $("sp-story").value,
+                language: $("sp-language").value,
+                format: $("sp-format").value,
+                output: $("sp-output").value,
+                part: window.spPart
+
+            };
+
+            localStorage.setItem(
+                "aura_screenplay_project_v2",
+                JSON.stringify(project)
+            );
+
+        }
+
+        // Tab Navigation
+
+        tab.onclick = function () {
+
+            document.querySelectorAll(".panel")
+                .forEach(p => p.classList.remove("active"));
+
+            document.querySelectorAll(".tab")
+                .forEach(b => b.classList.remove("active"));
+
+            panel.classList.add("active");
+            tab.classList.add("active");
+
+        };
+
+        // Generate one part
+
+        async function generatePart() {
+
+            if (window.spBusy) return;
+
+            const title = $("sp-title").value.trim();
+            const story = $("sp-story").value.trim();
+
+            const language = $("sp-language").value;
+            const format = $("sp-format").value;
+
+            if (!story) {
+                alert("Please enter your movie story!");
+                return;
+            }
+
+            if (window.spPart >= TOTAL_PARTS) {
+                $("sp-status").textContent =
+                    "✅ All 10 Parts Completed!";
+                return;
+            }
+
+            window.spBusy = true;
+
+            $("sp-generate").disabled = true;
+            $("sp-next").disabled = true;
+            $("sp-all").disabled = true;
+            $("sp-resume").disabled = true;
+
+            const nextPart = window.spPart + 1;
+
+            $("sp-status").textContent =
+                "⏳ AURA AI Generating Part " + nextPart + "...";
+
+            const previous = $("sp-output").value;
+
+            const previousContext = previous.slice(-12000);
+
+            const prompt = `
+
+You are a professional Indian feature film screenplay writer.
+
+Create PART ${nextPart} OF ${TOTAL_PARTS} of a complete feature film screenplay.
 
 MOVIE TITLE: ${title}
 
@@ -235,111 +247,308 @@ LANGUAGE: ${language}
 
 FORMAT: ${format}
 
-STORY:
+ORIGINAL STORY:
 ${story}
 
-Include:
+PREVIOUS SCREENPLAY CONTEXT:
+${previousContext || "This is the beginning of the movie."}
 
-1. Movie Title
-2. Genre
-3. Main Characters
-4. Scene Numbers
-5. Scene Locations
-6. INT / EXT descriptions
-7. DAY / NIGHT
-8. Visual Action Descriptions
-9. Character Names
-10. Natural Character Dialogues
-11. Emotional Expressions
-12. Camera Angles
-13. Camera Movements
-14. Background Music
-15. Sound Effects
-16. Scene Transitions
-17. Climax
-18. Ending
+IMPORTANT INSTRUCTIONS:
 
-Write detailed cinematic scenes.
+1. Write only PART ${nextPart}.
+2. Maintain exact character names and identities.
+3. Maintain continuity with previous scenes.
+4. Do not repeat previous scenes.
+5. Do not change the original story.
+6. Write detailed cinematic scenes.
+7. Include scene numbers.
+8. Include INT / EXT, DAY / NIGHT.
+9. Include detailed visual descriptions.
+10. Include natural dialogues.
+11. Include camera angles and movements.
+12. Include background music and sound effects.
+13. Include emotional expressions.
+14. Maintain professional Indian movie screenplay format.
+15. Write substantial scenes, not a short summary.
+16. Connect naturally with the previous part.
+17. Each part must advance the main story.
 
-Maintain the original story and character identities.
+PART STRUCTURE:
 
-Do not invent unrelated storylines.
+PART 1: Introduction and Character Establishment.
+PART 2: Story Development.
+PART 3: Conflict Begins.
+PART 4: Major Turning Point.
+PART 5: Interval Block.
+PART 6: Second Half Beginning.
+PART 7: New Challenges.
+PART 8: Major Revelation.
+PART 9: Climax.
+PART 10: Final Climax and Ending.
 
-Produce the screenplay in ${language}.
+For PART 10, provide a satisfying cinematic conclusion.
+
+Write entirely in ${language}.
+
 `;
 
-        button.disabled = true;
+            try {
 
-        status.textContent =
-            "⏳ AURA AI is creating your screenplay...";
+                const response = await fetch(API_URL, {
 
-        output.value = "";
+                    method: "POST",
 
-        try {
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
 
-            const response = await fetch(
-    "https://aura2k19-ai.aura2k19-3.workers.dev",
-    {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            message: prompt
-        })
-    }
-);
+                    body: JSON.stringify({
+                        message: prompt
+                    })
 
-            const data = await response.json();
+                });
 
-            if (!response.ok) {
-                throw new Error(
-                    data.error || "AI Server Error"
-                );
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || "AI Server Error"
+                    );
+                }
+
+                const answer = data.response || data.result;
+
+                if (!answer) {
+                    throw new Error("Empty AI response.");
+                }
+
+                const screenplay =
+                    typeof answer === "string"
+                        ? answer
+                        : JSON.stringify(answer, null, 2);
+
+                $("sp-output").value +=
+                    (previous ? "\n\n\n" : "") +
+                    "========== PART " +
+                    nextPart +
+                    " ==========\n\n" +
+                    screenplay;
+
+                window.spPart = nextPart;
+
+                saveProject();
+                updateProgress();
+
+                $("sp-status").textContent =
+                    "✅ PART " + nextPart +
+                    " Generated Successfully!";
+
+            } catch (error) {
+
+                $("sp-status").textContent =
+                    "❌ Error: " + error.message;
+
+            } finally {
+
+                window.spBusy = false;
+
+                $("sp-generate").disabled = false;
+                $("sp-next").disabled = false;
+                $("sp-all").disabled = false;
+                $("sp-resume").disabled = false;
+
             }
-
-            const answer =
-                data.response || data.result;
-
-            if (!answer) {
-                throw new Error(
-                    "Screenplay response is empty."
-                );
-            }
-
-            output.value =
-                typeof answer === "string"
-                    ? answer
-                    : JSON.stringify(answer, null, 2);
-
-            status.textContent =
-                "✅ Screenplay Generated Successfully!";
-
-        } catch (error) {
-
-            status.textContent =
-                "❌ Error: " + error.message;
-
-        } finally {
-
-            button.disabled = false;
 
         }
 
-    }
+        // Start new screenplay
 
-    // Initialize
+        $("sp-generate").onclick = async function () {
+
+            if (!$("sp-story").value.trim()) {
+                alert("Enter your movie story!");
+                return;
+            }
+
+            if (window.spPart > 0 &&
+                !confirm("Start a new screenplay?")) {
+                return;
+            }
+
+            window.spPart = 0;
+            $("sp-output").value = "";
+
+            saveProject();
+            updateProgress();
+
+            await generatePart();
+
+        };
+
+        // Next part
+
+        $("sp-next").onclick = generatePart;
+
+        // Generate all parts
+
+        $("sp-all").onclick = async function () {
+
+            if (!$("sp-story").value.trim()) {
+                alert("Enter your movie story!");
+                return;
+            }
+
+            if (window.spPart === 0) {
+                alert("First click START FULL SCREENPLAY.");
+                return;
+            }
+
+            while (
+                window.spPart < TOTAL_PARTS &&
+                !window.spBusy
+            ) {
+
+                await generatePart();
+
+                if (window.spPart === 0) break;
+
+                if ($("sp-status").textContent.startsWith("❌")) {
+                    break;
+                }
+
+            }
+
+            if (window.spPart === TOTAL_PARTS) {
+
+                $("sp-status").textContent =
+                    "🎉 COMPLETE 10 PART SCREENPLAY READY!";
+
+            }
+
+        };
+
+        // Resume
+
+        $("sp-resume").onclick = async function () {
+
+            const saved = localStorage.getItem(
+                "aura_screenplay_project_v2"
+            );
+
+            if (!saved) {
+                alert("No saved project found!");
+                return;
+            }
+
+            if (window.spPart >= TOTAL_PARTS) {
+                alert("Screenplay already completed!");
+                return;
+            }
+
+            await generatePart();
+
+        };
+
+        // Manual Save
+
+        $("sp-save").onclick = function () {
+
+            if (!$("sp-output").value.trim()) {
+                alert("No screenplay available!");
+                return;
+            }
+
+            saveProject();
+
+            alert("Screenplay Saved Successfully!");
+
+        };
+
+        // Download
+
+        $("sp-download").onclick = function () {
+
+            const output = $("sp-output").value;
+
+            if (!output.trim()) {
+                alert("Generate screenplay first!");
+                return;
+            }
+
+            const blob = new Blob(
+                [output],
+                { type: "text/plain;charset=utf-8" }
+            );
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+
+            link.download =
+                ($("sp-title").value || "AURA-SCREENPLAY")
+                .replace(/[^a-z0-9_-]/gi, "_") +
+                ".txt";
+
+            link.click();
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        };
+
+        // Clear Project
+
+        $("sp-clear").onclick = function () {
+
+            if (!confirm("Delete this screenplay project?")) {
+                return;
+            }
+
+            window.spPart = 0;
+
+            $("sp-output").value = "";
+
+            localStorage.removeItem(
+                "aura_screenplay_project_v2"
+            );
+
+            updateProgress();
+
+            $("sp-status").textContent =
+                "Project cleared.";
+
+        };
+
+        // Automatic Save
+
+        ["sp-title", "sp-story", "sp-language", "sp-format"]
+            .forEach(id => {
+
+                $(id).addEventListener("input", saveProject);
+                $(id).addEventListener("change", saveProject);
+
+            });
+
+        $("sp-output").addEventListener(
+            "input",
+            saveProject
+        );
+
+        restoreProject();
+
+    }
 
     if (document.readyState === "loading") {
 
         document.addEventListener(
             "DOMContentLoaded",
-            createScreenplayStudio
+            initScreenplay
         );
 
     } else {
 
-        createScreenplayStudio();
+        initScreenplay();
 
     }
 
