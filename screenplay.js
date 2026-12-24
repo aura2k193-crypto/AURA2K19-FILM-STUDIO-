@@ -359,7 +359,10 @@ Your output must look like a professional theatrical feature film screenplay.
                 const answer = data.response || data.result;
 
                 if (!answer) {
-                    throw new Error("Empty AI response.");
+    throw new Error(
+        "AI response format issue: " +
+        JSON.stringify(data).slice(0, 1000)
+    );
                 }
 
                 const screenplay =
