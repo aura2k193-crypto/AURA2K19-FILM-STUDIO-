@@ -239,7 +239,7 @@
 <script src="app.js?v=4"></script>
 
 </body>
-</html>
+
 <!-- AURA AI CHAT -->
 <section id="aura-ai-chat" style="padding:20px;background:#111827;color:white;border-radius:15px;margin:20px;">
   <h2>🤖 AURA AI ASSISTANT</h2>
@@ -258,7 +258,10 @@ async function sendAuraMessage() {
 
   if (!message) return;
 
-  box.innerHTML += `<p><b>You:</b> ${message.replace(/</g, "&lt;")}</p>`;
+  const userText = document.createElement("p");
+  userText.textContent = "You: " + message;
+  box.appendChild(userText);
+
   input.value = "";
 
   const loading = document.createElement("p");
@@ -270,32 +273,26 @@ async function sendAuraMessage() {
       "https://aura2k19-ai.aura2k19-3.workers.dev",
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({ message })
       }
     );
 
     const data = await response.json();
-    let answer = data.response || data.result || data;
 
-if (typeof answer === "string") {
-  try {
-    answer = JSON.parse(answer);
-  } catch (e) {}
-}
+    if (!response.ok) {
+      throw new Error(data.error || "Server error: " + response.status);
+    }
 
-if (answer.choices) {
-  answer = answer.choices[0].message.content;
-} else if (answer.response) {
-  answer = answer.response;
-} else {
-  answer = JSON.stringify(answer);
-}
+    const answer = data.response || data.result || "AI response கிடைக்கவில்லை.";
 
-loading.textContent = "AURA AI: " + answer;
-);
+    loading.textContent = "AURA AI: " +
+      (typeof answer === "string" ? answer : JSON.stringify(answer));
+
   } catch (error) {
-    loading.textContent = "Connection error. Please try again.";
+    loading.textContent = "❌ Error: " + error.message;
   }
 
   box.scrollTop = box.scrollHeight;
