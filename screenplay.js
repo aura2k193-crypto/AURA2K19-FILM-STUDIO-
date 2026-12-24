@@ -351,9 +351,13 @@ Your output must look like a professional theatrical feature film screenplay.
                 const data = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(
-                        data.error || "AI Server Error"
-                    );
+    throw new Error(
+        (data.error || "AI Server Error") +
+        " | Details: " +
+        (data.details || "No details") +
+        " | Finish: " +
+        (data.finishReason || "Unknown")
+    );
                 }
 
                 const answer = data.response || data.result;
