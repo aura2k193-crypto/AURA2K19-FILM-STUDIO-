@@ -278,19 +278,17 @@ Produce the screenplay in ${language}.
         try {
 
             const response = await fetch(
-                https://aura2k19-ai.aura2k19-3.workers.dev
-                {
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
-                    body: JSON.stringify({
-                        message: prompt
-                    })
-                }
-            );
+    "https://aura2k19-ai.aura2k19-3.workers.dev",
+    {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            message: prompt
+        })
+    }
+);
 
             const data = await response.json();
 
