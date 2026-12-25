@@ -373,9 +373,32 @@ Your output must look like a professional theatrical feature film screenplay.
                 }
 
                 const screenplay =
-                    typeof answer === "string"
-                        ? answer
-                        : JSON.stringify(answer, null, 2);
+    typeof answer === "string"
+        ? answer
+        : JSON.stringify(answer, null, 2);
+
+// AURA SCREENPLAY QUALITY CHECK
+const cleanText = screenplay.trim();
+
+if (cleanText.length < 500) {
+    throw new Error(
+        "Screenplay too short. Please generate this part again."
+    );
+}
+
+const repeatedWords = cleanText.match(/(\b\w+\b)(?:\s+\1){5,}/gi);
+
+if (repeatedWords) {
+    throw new Error(
+        "Quality check failed: Repeated words detected. Please retry."
+    );
+}
+
+if (/那个|的的的|Chennai\s+Chennai\s+Chennai/i.test(cleanText)) {
+    throw new Error(
+        "Quality check failed: Mixed language or corrupted text detected."
+    );
+}
 
                 $("sp-output").value +=
                     (previous ? "\n\n\n" : "") +
