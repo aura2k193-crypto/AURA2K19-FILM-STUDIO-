@@ -285,7 +285,18 @@ SCREENPLAY REQUIREMENTS:
 
 8. Maintain continuity between every scene and part.
 
-9. Do not repeat previously generated scenes.
+9. SCENE NUMBER CONTINUITY RULE:
+   - Read the previous screenplay context carefully.
+   - Identify the last scene number already generated.
+   - Start the next scene with the immediately following number.
+   - Never restart scene numbering from 1 or 5.
+   - Never reuse an existing scene number.
+   - Keep scene numbers sequential throughout all 10 parts.
+   - If PART 2 ended at SCENE 12, PART 3 must begin at SCENE 13.
+
+10. Do not repeat previously generated scenes.
+
+11. Do not change the original story without a valid narrative reason.
 
 10. Do not change the original story without a valid narrative reason.
 
@@ -328,6 +339,16 @@ IMPORTANT:
 - Prioritize storytelling quality and continuity.
 - Do not introduce unnecessary characters.
 - Write entirely in ${language}.
+- If the language is Tamil, use natural, fluent,
+  grammatically correct Tamil script.
+- Never mix Chinese, Japanese or unrelated foreign characters.
+- Never generate random repeated words or meaningless sentences.
+- Use natural Tamil film dialogues suitable for the characters.
+- Avoid machine-translated or broken Tamil sentences.
+- Use English only for standard screenplay technical terms
+  such as INT, EXT, DAY, NIGHT and CAMERA.
+- Before finishing, silently check the entire output
+  for language consistency, repeated words and dialogue quality.
 
 Your output must look like a professional theatrical feature film screenplay.
 
