@@ -1,145 +1,155 @@
 // ============================================
-// AURA-2K19 3D CARTOON MOVIE MAKER V1
+// AURA-2K19 3D CARTOON MOVIE MAKER V2
+// 8 SCENES - SEQUENTIAL IMAGE GENERATION
+// PREVIEW + VIDEO EXPORT
 // ============================================
 
 (function () {
-    "use strict"; 
+    "use strict";
+
     const STYLE =
-        "beautiful high quality 3D animated cartoon movie, " +
+        "high quality 3D animated cartoon movie, " +
         "Pixar-inspired visual style, expressive characters, " +
         "cinematic lighting, detailed 3D environment, " +
         "professional animation film, 16:9";
 
+    const MAX_SCENES = 8;
+    const IMAGE_DELAY = 45000;
+
     let scenes = [];
     let images = [];
+    let previewTimer = null;
+    let generating = false;
+
+    function wait(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function setStatus(message) {
+        const el = document.getElementById("mm-status");
+        if (el) el.textContent = message;
+    }
+
+    function loadImage(url) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(
+                new Error("Image loading failed")
+            );
+            img.src = url;
+        });
+    }
 
     function createMoviePanel() {
-
         if (document.getElementById("aura-movie-maker")) return;
 
         const main = document.querySelector("main");
         if (!main) return;
 
         const panel = document.createElement("section");
-
         panel.id = "aura-movie-maker";
         panel.className = "panel";
 
         panel.innerHTML = `
-            <div style="
-                background:#17172a;
-                color:white;
-                padding:18px;
-                border-radius:16px;
-            ">
+        <div style="
+            background:#17172a;
+            color:white;
+            padding:18px;
+            border-radius:16px;
+        ">
 
-                <h2>🎬 AURA 3D CARTOON MOVIE MAKER</h2>
+            <h2>🎬 AURA 3D CARTOON MOVIE MAKER</h2>
 
-                <p>
-                    Create your own 3D cartoon movie.
-                </p>
+            <p>Create your own 3D cartoon movie.</p>
 
-                <label>Movie Title</label>
+            <label>Movie Title</label>
 
-                <input
-                    id="mm-title"
-                    placeholder="Enter movie title"
-                    style="width:100%;padding:12px;"
-                >
+            <input id="mm-title"
+                placeholder="Enter movie title"
+                style="width:100%;padding:12px;">
 
-                <br><br>
+            <br><br>
 
-                <label>Your Movie Story</label>
+            <label>Your Movie Story</label>
 
-                <textarea
-                    id="mm-story"
-                    rows="7"
-                    placeholder="Enter your movie story..."
-                    style="width:100%;padding:12px;"
-                ></textarea>
+            <textarea id="mm-story"
+                rows="8"
+                placeholder="Enter your movie story..."
+                style="width:100%;padding:12px;"></textarea>
 
-                <br><br>
+            <br><br>
 
-                <label>Movie Duration</label>
+            <label>Movie Duration</label>
 
-                <select id="mm-duration"
-                    style="width:100%;padding:12px;">
+            <select id="mm-duration"
+                style="width:100%;padding:12px;">
+                <option value="60">1 Minute</option>
+                <option value="120">2 Minutes</option>
+                <option value="180">3 Minutes</option>
+                <option value="300" selected>5 Minutes</option>
+            </select>
 
-                    <option value="60">1 Minute</option>
-                    <option value="120">2 Minutes</option>
-                    <option value="180">3 Minutes</option>
-                    <option value="300" selected>5 Minutes</option>
+            <br><br>
 
-                </select>
+            <button id="mm-load-story"
+                style="width:100%;padding:14px;">
+                📖 LOAD SAVED STORY
+            </button>
 
-                <br><br>
+            <br><br>
 
-                <button id="mm-load-story"
-                    style="width:100%;padding:14px;">
+            <button id="mm-generate"
+                style="
+                    width:100%;
+                    padding:15px;
+                    background:#7c3aed;
+                    color:white;
+                    border:0;
+                    border-radius:10px;
+                ">
+                ✨ CREATE 3D MOVIE SCENES
+            </button>
 
-                    📖 LOAD SAVED STORY
+            <p id="mm-status"></p>
 
-                </button>
+            <div id="mm-scenes"></div>
 
-                <br><br>
+            <br>
 
-                <button id="mm-generate"
-                    style="
-                        width:100%;
-                        padding:15px;
-                        background:#7c3aed;
-                        color:white;
-                        border:0;
-                        border-radius:10px;
-                    ">
+            <button id="mm-preview"
+                style="width:100%;padding:14px;">
+                ▶ PREVIEW MOVIE
+            </button>
 
-                    ✨ CREATE 3D MOVIE SCENES
+            <br><br>
 
-                </button>
+            <button id="mm-stop"
+                style="width:100%;padding:12px;">
+                ⏹ STOP PREVIEW
+            </button>
 
-                <p id="mm-status"></p>
+            <br><br>
 
-                <div id="mm-scenes"></div>
+            <button id="mm-export"
+                style="
+                    width:100%;
+                    padding:15px;
+                    background:#059669;
+                    color:white;
+                    border:0;
+                    border-radius:10px;
+                ">
+                📥 EXPORT MOVIE VIDEO
+            </button>
 
-                <br>
+            <video id="mm-video"
+                controls
+                playsinline
+                style="width:100%;margin-top:15px;">
+            </video>
 
-                <button id="mm-preview"
-                    style="width:100%;padding:14px;">
-
-                    ▶ PREVIEW MOVIE
-
-                </button>
-
-                <br><br>
-
-                <button id="mm-export"
-                    style="
-                        width:100%;
-                        padding:15px;
-                        background:#059669;
-                        color:white;
-                        border:0;
-                        border-radius:10px;
-                    ">
-
-                    📥 EXPORT MOVIE VIDEO
-
-                </button>
-
-                <p style="font-size:12px;color:#bbb;">
-                    Video export uses animated scene images.
-                    Browser support determines the video format.
-                </p>
-
-                <video
-                    id="mm-video"
-                    controls
-                    playsinline
-                    style="width:100%;margin-top:15px;">
-                </video>
-
-            </div>
-        `;
+        </div>`;
 
         main.appendChild(panel);
 
@@ -152,6 +162,9 @@
         document.getElementById("mm-preview")
             .onclick = previewMovie;
 
+        document.getElementById("mm-stop")
+            .onclick = stopPreview;
+
         document.getElementById("mm-export")
             .onclick = exportMovieVideo;
 
@@ -159,7 +172,6 @@
     }
 
     function loadSavedStory() {
-
         const title =
             localStorage.getItem("aura_movie_title") || "";
 
@@ -176,14 +188,12 @@
         );
     }
 
-    function setStatus(message) {
-
-        const status = document.getElementById("mm-status");
-
-        if (status) status.textContent = message;
-    }
-
     async function generateMovieScenes() {
+
+        if (generating) {
+            alert("Scene generation is already running.");
+            return;
+        }
 
         const story =
             document.getElementById("mm-story").value.trim();
@@ -195,26 +205,28 @@
 
         scenes = story
             .split(/[.!?।\n]+/)
-            .map(item => item.trim())
-            .filter(item => item.length > 10);
+            .map(s => s.trim())
+            .filter(s => s.length > 10)
+            .slice(0, MAX_SCENES);
 
         if (!scenes.length) {
             alert("Please enter a longer story.");
             return;
         }
 
-        if (scenes.length > 30) {
-            scenes = scenes.slice(0, 30);
-        }
-
+        generating = true;
         images = new Array(scenes.length).fill(null);
+
+        stopPreview();
 
         const container =
             document.getElementById("mm-scenes");
 
         container.innerHTML = "";
 
-        for (let i = 0; i < scenes.length; i++) {
+        const cards = [];
+
+        scenes.forEach((scene, i) => {
 
             const card = document.createElement("div");
 
@@ -223,12 +235,10 @@
                 "background:#252541;border-radius:12px;";
 
             const heading = document.createElement("h3");
-
             heading.textContent = "SCENE " + (i + 1);
 
             const description = document.createElement("p");
-
-            description.textContent = scenes[i];
+            description.textContent = scene;
 
             const image = document.createElement("img");
 
@@ -238,234 +248,217 @@
             image.alt = "3D Cartoon Scene " + (i + 1);
 
             const status = document.createElement("p");
+            status.textContent = "Waiting...";
 
-            status.textContent = "Waiting for image...";
-
-            card.appendChild(heading);
-            card.appendChild(description);
-            card.appendChild(image);
-            card.appendChild(status);
-
+            card.append(heading, description, image, status);
             container.appendChild(card);
 
-            generateSceneImage(
-                i,
-                image,
-                status
-            );
-        }
-
-        setStatus(
-            scenes.length + " scenes created. Generating images..."
-        );
+            cards.push({ image, status });
+        });
 
         localStorage.setItem(
             "aura_movie_maker_scenes",
             JSON.stringify(scenes)
         );
+
+        try {
+
+            for (let i = 0; i < scenes.length; i++) {
+
+                const item = cards[i];
+
+                item.status.textContent =
+                    "Generating Scene " + (i + 1) + "...";
+
+                setStatus(
+                    "Generating Scene " + (i + 1) +
+                    " of " + scenes.length
+                );
+
+                await generateSceneImage(
+                    i,
+                    item.image,
+                    item.status
+                );
+
+                if (i < scenes.length - 1) {
+                    setStatus(
+                        "Scene " + (i + 1) +
+                        " finished. Waiting 45 seconds..."
+                    );
+
+                    await wait(IMAGE_DELAY);
+                }
+            }
+
+            const ready = images.filter(Boolean).length;
+
+            setStatus(
+                "Generation finished! " +
+                ready + " / " + scenes.length +
+                " images ready."
+            );
+
+        } finally {
+            generating = false;
+        }
     }
 
     async function generateSceneImage(index, image, status) {
 
         const prompt =
-            STYLE + ", Scene description: " + scenes[index];
+            STYLE + ", " +
+            "Scene " + (index + 1) + ": " +
+            scenes[index] +
+            ", consistent cartoon movie characters, " +
+            "beautiful composition, no text";
 
         const url =
             "https://image.pollinations.ai/prompt/" +
             encodeURIComponent(prompt) +
             "?width=1024&height=576&nologo=true";
 
-        status.textContent = "Generating 3D scene image...";
+        status.textContent = "Requesting image...";
 
-        image.onload = function () {
+        await new Promise(resolve => {
 
-            images[index] = image.src;
+            let finished = false;
 
-            status.textContent = "Image ready ✓";
-        };
+            const timeout = setTimeout(() => {
+                finish(false);
+            }, 90000);
 
-        image.onerror = function () {
+            function finish(success) {
 
-            status.textContent =
-                "Image generation failed. Please retry later.";
-        };
+                if (finished) return;
 
-        image.src = url;
-    }
+                finished = true;
+                clearTimeout(timeout);
 
-    function wait(ms) {
+                if (!success) {
+                    status.textContent =
+                        "Image unavailable. Skipped.";
+                }
 
-        return new Promise(resolve => setTimeout(resolve, ms));
-    }
+                resolve();
+            }
 
-    function loadImage(url) {
+            image.onload = function () {
+                images[index] = image.src;
+                status.textContent = "Image ready ✓";
+                finish(true);
+            };
 
-        return new Promise((resolve, reject) => {
+            image.onerror = function () {
+                finish(false);
+            };
 
-            const img = new Image();
-
-            img.onload = () => resolve(img);
-
-            img.onerror = reject;
-
-            img.src = url;
+            image.src = url;
         });
     }
 
-    async function renderMovie(canvas, seconds) {
-
-        const ctx = canvas.getContext("2d");
+    async function previewMovie() {
 
         const usableImages = images.filter(Boolean);
 
         if (!usableImages.length) {
-            throw new Error("No scene images available.");
+            alert("Please generate scene images first.");
+            return;
         }
 
-        const sceneDuration = seconds / usableImages.length;
+        stopPreview();
 
-        const frameRate = 15;
+        const video =
+            document.getElementById("mm-video");
 
-        const frameDelay = 1000 / frameRate;
+        video.style.display = "none";
 
-        const totalFrames = Math.ceil(seconds * frameRate);
+        let canvas =
+            document.getElementById("mm-preview-canvas");
 
-        for (let frame = 0; frame < totalFrames; frame++) {
+        if (!canvas) {
 
-            const elapsed = frame / frameRate;
+            canvas = document.createElement("canvas");
 
-            const sceneIndex = Math.min(
-                Math.floor(elapsed / sceneDuration),
-                usableImages.length - 1
+            canvas.id = "mm-preview-canvas";
+            canvas.width = 1280;
+            canvas.height = 720;
+
+            canvas.style.cssText =
+                "width:100%;margin-top:15px;" +
+                "border-radius:12px;";
+
+            video.parentNode.insertBefore(canvas, video);
+        }
+
+        const ctx = canvas.getContext("2d");
+
+        setStatus("Loading preview images...");
+
+        try {
+
+            const loaded = await Promise.all(
+                usableImages.map(loadImage)
             );
 
-            const localProgress =
-                (elapsed % sceneDuration) / sceneDuration;
+            let start = Date.now();
 
-            const img = await loadImage(
-                usableImages[sceneIndex]
-            );
+            previewTimer = setInterval(() => {
 
-            const zoom = 1 + localProgress * 0.06;
+                const elapsed =
+                    (Date.now() - start) / 1000;
 
-            const width = canvas.width * zoom;
-            const height = canvas.height * zoom;
+                const index =
+                    Math.floor(elapsed / 4) % loaded.length;
 
-            const x = (canvas.width - width) / 2;
-            const y = (canvas.height - height) / 2;
+                const progress =
+                    (elapsed % 4) / 4;
 
-            ctx.fillStyle = "#000";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+                const img = loaded[index];
 
-            ctx.drawImage(
-                img,
-                x,
-                y,
-                width,
-                height
-            );
+                const zoom = 1 + progress * 0.08;
 
-            ctx.fillStyle = "rgba(0,0,0,0.55)";
+                const w = canvas.width * zoom;
+                const h = canvas.height * zoom;
 
-            ctx.fillRect(
-                0,
-                canvas.height - 65,
-                canvas.width,
-                65
-            );
+                ctx.fillStyle = "#000";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            ctx.fillStyle = "white";
+                ctx.drawImage(
+                    img,
+                    (canvas.width - w) / 2,
+                    (canvas.height - h) / 2,
+                    w,
+                    h
+                );
 
-            ctx.font = "bold 26px Arial";
+                ctx.fillStyle = "white";
+                ctx.font = "bold 25px Arial";
 
-            ctx.fillText(
-                "AURA-2K19 FILM STUDIO",
-                25,
-                canvas.height - 25
-            );
+                ctx.fillText(
+                    "AURA-2K19 FILM STUDIO",
+                    25,
+                    canvas.height - 25
+                );
 
-            await wait(frameDelay);
+            }, 50);
+
+            setStatus("Movie preview playing ✓");
+
+        } catch (error) {
+            setStatus("Preview failed: " + error.message);
         }
     }
 
-async function previewMovie() {
-    const video = document.getElementById("mm-video");
-    const usableImages = images.filter(Boolean);
+    function stopPreview() {
 
-    if (!usableImages.length) {
-        alert("First generate your movie scenes.");
-        return;
-    }
-
-    let canvas = document.getElementById("mm-preview-canvas");
-
-    if (!canvas) {
-        canvas = document.createElement("canvas");
-        canvas.id = "mm-preview-canvas";
-        canvas.width = 1280;
-        canvas.height = 720;
-        canvas.style.width = "100%";
-        canvas.style.borderRadius = "12px";
-        canvas.style.marginTop = "15px";
-
-        video.parentNode.insertBefore(canvas, video);
-    }
-
-    video.style.display = "none";
-
-    const ctx = canvas.getContext("2d");
-
-    setStatus("Loading movie preview...");
-
-    try {
-        const loadedImages = await Promise.all(
-            usableImages.map(url => loadImage(url))
-        );
-
-        if (canvas.previewTimer) {
-            clearInterval(canvas.previewTimer);
+        if (previewTimer) {
+            clearInterval(previewTimer);
+            previewTimer = null;
         }
 
-        let startTime = Date.now();
-
-        canvas.previewTimer = setInterval(() => {
-            const elapsed = (Date.now() - startTime) / 1000;
-            const sceneIndex =
-                Math.floor(elapsed / 3) % loadedImages.length;
-
-            const progress = (elapsed % 3) / 3;
-            const img = loadedImages[sceneIndex];
-
-            const zoom = 1 + progress * 0.08;
-            const w = canvas.width * zoom;
-            const h = canvas.height * zoom;
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            ctx.drawImage(
-                img,
-                (canvas.width - w) / 2,
-                (canvas.height - h) / 2,
-                w,
-                h
-            );
-
-            ctx.fillStyle = "white";
-            ctx.font = "bold 25px Arial";
-            ctx.fillText(
-                "AURA-2K19 FILM STUDIO",
-                25,
-                canvas.height - 25
-            );
-
-        }, 50);
-
-        setStatus("Movie preview playing ✓");
-
-    } catch (error) {
-        setStatus("Preview failed: " + error.message);
+        setStatus("Preview stopped.");
     }
-}
 
     async function exportMovieVideo() {
 
@@ -473,8 +466,15 @@ async function previewMovie() {
             document.getElementById("mm-duration").value
         );
 
-        if (!images.some(Boolean)) {
+        const usableImages = images.filter(Boolean);
+
+        if (!usableImages.length) {
             alert("Please generate scene images first.");
+            return;
+        }
+
+        if (!window.MediaRecorder) {
+            alert("Video recording is not supported in this browser.");
             return;
         }
 
@@ -483,19 +483,33 @@ async function previewMovie() {
         canvas.width = 1280;
         canvas.height = 720;
 
-        if (!canvas.captureStream || !window.MediaRecorder) {
-            alert(
-                "Video recording is not supported in this browser."
+        const ctx = canvas.getContext("2d");
+
+        if (!canvas.captureStream) {
+            alert("Canvas video export is not supported.");
+            return;
+        }
+
+        let loaded;
+
+        try {
+            loaded = await Promise.all(
+                usableImages.map(loadImage)
             );
+        } catch (error) {
+            alert("Could not load scene images.");
             return;
         }
 
         const stream = canvas.captureStream(15);
 
-        const mimeType =
-            MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
-                ? "video/webm;codecs=vp9"
-                : "video/webm";
+        let mimeType = "video/webm";
+
+        if (MediaRecorder.isTypeSupported(
+            "video/webm;codecs=vp9"
+        )) {
+            mimeType = "video/webm;codecs=vp9";
+        }
 
         const recorder = new MediaRecorder(
             stream,
@@ -505,7 +519,6 @@ async function previewMovie() {
         const chunks = [];
 
         recorder.ondataavailable = event => {
-
             if (event.data.size > 0) {
                 chunks.push(event.data);
             }
@@ -522,25 +535,83 @@ async function previewMovie() {
             const link = document.createElement("a");
 
             link.href = url;
-
             link.download = "AURA-3D-CARTOON-MOVIE.webm";
 
+            document.body.appendChild(link);
             link.click();
+            link.remove();
 
             document.getElementById("mm-video").src = url;
+            document.getElementById("mm-video").style.display = "block";
 
-            setStatus("Movie video exported successfully!");
+            setStatus("Video exported successfully!");
         };
 
         try {
 
-            setStatus(
-                "Recording movie. Please keep this page open..."
-            );
-
             recorder.start();
 
-            await renderMovie(canvas, seconds);
+            const frameRate = 15;
+            const totalFrames = seconds * frameRate;
+
+            for (let frame = 0; frame < totalFrames; frame++) {
+
+                const elapsed = frame / frameRate;
+
+                const sceneDuration =
+                    seconds / loaded.length;
+
+                const index = Math.min(
+                    Math.floor(elapsed / sceneDuration),
+                    loaded.length - 1
+                );
+
+                const progress =
+                    (elapsed % sceneDuration) / sceneDuration;
+
+                const img = loaded[index];
+
+                const zoom = 1 + progress * 0.06;
+
+                const w = canvas.width * zoom;
+                const h = canvas.height * zoom;
+
+                ctx.fillStyle = "#000";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.drawImage(
+                    img,
+                    (canvas.width - w) / 2,
+                    (canvas.height - h) / 2,
+                    w,
+                    h
+                );
+
+                ctx.fillStyle = "rgba(0,0,0,0.5)";
+                ctx.fillRect(
+                    0,
+                    canvas.height - 65,
+                    canvas.width,
+                    65
+                );
+
+                ctx.fillStyle = "white";
+                ctx.font = "bold 26px Arial";
+
+                ctx.fillText(
+                    "AURA-2K19 FILM STUDIO",
+                    25,
+                    canvas.height - 25
+                );
+
+                setStatus(
+                    "Recording video: " +
+                    Math.round((frame / totalFrames) * 100) +
+                    "%"
+                );
+
+                await wait(1000 / frameRate);
+            }
 
             recorder.stop();
 
@@ -550,9 +621,7 @@ async function previewMovie() {
                 recorder.stop();
             }
 
-            console.error(error);
-
-            setStatus("Video export failed: " + error.message);
+            setStatus("Export failed: " + error.message);
         }
     }
 
@@ -570,9 +639,7 @@ async function previewMovie() {
         const button = document.createElement("button");
 
         button.id = "movie-maker-tab";
-
         button.className = "tab";
-
         button.textContent = "🎥 3D Movie Maker";
 
         button.onclick = function () {
@@ -597,11 +664,8 @@ async function previewMovie() {
     }
 
     if (document.readyState === "loading") {
-
         document.addEventListener("DOMContentLoaded", init);
-
     } else {
-
         init();
     }
 
