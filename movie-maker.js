@@ -460,7 +460,11 @@
         setStatus("Preview stopped.");
     }
 
-    async function exportMovieVideo() {
+   async function exportMovieVideo() {
+
+    const btn = document.getElementById("mm-export");
+
+    try {
 
         const seconds = Number(
             document.getElementById("mm-duration").value
@@ -474,156 +478,159 @@
         }
 
         if (!window.MediaRecorder) {
-            alert("Video recording is not supported in this browser.");
+            alert("Your browser does not support video recording.");
             return;
         }
 
         const canvas = document.createElement("canvas");
-
         canvas.width = 1280;
         canvas.height = 720;
 
         const ctx = canvas.getContext("2d");
 
-        if (!canvas.captureStream) {
-            alert("Canvas video export is not supported.");
-            return;
-        }
+        const loaded = await Promise.all(
+            usableImages.map(loadImage)
+        );
 
-        let loaded;
+        let stream;
 
         try {
-            loaded = await Promise.all(
-                usableImages.map(loadImage)
-            );
+            stream = canvas.captureStream(15);
         } catch (error) {
-            alert("Could not load scene images.");
+            alert("Canvas recording error: " + error.message);
             return;
         }
 
-        const stream = canvas.captureStream(15);
+        let mimeType = "video/webm;codecs=vp8";
 
-        let mimeType = "video/webm";
-
-        if (MediaRecorder.isTypeSupported(
-            "video/webm;codecs=vp9"
-        )) {
-            mimeType = "video/webm;codecs=vp9";
+        if (!MediaRecorder.isTypeSupported(mimeType)) {
+            mimeType = "video/webm";
         }
 
-        const recorder = new MediaRecorder(
-            stream,
-            { mimeType }
-        );
+        const recorder = new MediaRecorder(stream, {
+            mimeType: mimeType
+        });
 
         const chunks = [];
 
-        recorder.ondataavailable = event => {
+        recorder.ondataavailable = function(event) {
             if (event.data.size > 0) {
                 chunks.push(event.data);
             }
         };
 
-        recorder.onstop = function () {
+        recorder.onerror = function(event) {
+            setStatus("Recording error!");
+            alert("Recording error occurred.");
+        };
+
+        recorder.onstop = function() {
 
             const blob = new Blob(chunks, {
-                type: mimeType
+                type: "video/webm"
             });
 
+            if (!blob.size) {
+                alert("Video file is empty. Please try again.");
+                return;
+            }
+
             const url = URL.createObjectURL(blob);
+
+            const video = document.getElementById("mm-video");
+
+            video.src = url;
+            video.controls = true;
+            video.style.display = "block";
 
             const link = document.createElement("a");
 
             link.href = url;
-            link.download = "AURA-3D-CARTOON-MOVIE.webm";
+            link.download = "AURA-2K19-MOVIE.webm";
+            link.textContent = "⬇ DOWNLOAD YOUR MOVIE";
+            link.style.display = "block";
+            link.style.padding = "15px";
+            link.style.margin = "15px";
+            link.style.background = "#00aa66";
+            link.style.color = "white";
+            link.style.textAlign = "center";
 
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
+            document.getElementById("mm-video").after(link);
 
-            document.getElementById("mm-video").src = url;
-            document.getElementById("mm-video").style.display = "block";
+            setStatus("Video ready! Tap DOWNLOAD YOUR MOVIE.");
 
-            setStatus("Video exported successfully!");
+            stream.getTracks().forEach(track => track.stop());
         };
 
-        try {
+        recorder.start(1000);
 
-            recorder.start();
+        const frameRate = 15;
+        const totalFrames = seconds * frameRate;
 
-            const frameRate = 15;
-            const totalFrames = seconds * frameRate;
+        for (let frame = 0; frame < totalFrames; frame++) {
 
-            for (let frame = 0; frame < totalFrames; frame++) {
+            const elapsed = frame / frameRate;
 
-                const elapsed = frame / frameRate;
+            const sceneDuration = seconds / loaded.length;
 
-                const sceneDuration =
-                    seconds / loaded.length;
+            const index = Math.min(
+                Math.floor(elapsed / sceneDuration),
+                loaded.length - 1
+            );
 
-                const index = Math.min(
-                    Math.floor(elapsed / sceneDuration),
-                    loaded.length - 1
-                );
+            const progress =
+                (elapsed % sceneDuration) / sceneDuration;
 
-                const progress =
-                    (elapsed % sceneDuration) / sceneDuration;
+            const img = loaded[index];
 
-                const img = loaded[index];
+            const zoom = 1 + progress * 0.06;
 
-                const zoom = 1 + progress * 0.06;
+            const w = canvas.width * zoom;
+            const h = canvas.height * zoom;
 
-                const w = canvas.width * zoom;
-                const h = canvas.height * zoom;
+            ctx.fillStyle = "#000";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                ctx.fillStyle = "#000";
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(
+                img,
+                (canvas.width - w) / 2,
+                (canvas.height - h) / 2,
+                w,
+                h
+            );
 
-                ctx.drawImage(
-                    img,
-                    (canvas.width - w) / 2,
-                    (canvas.height - h) / 2,
-                    w,
-                    h
-                );
+            ctx.fillStyle = "rgba(0,0,0,0.5)";
+            ctx.fillRect(0, 655, 1280, 65);
 
-                ctx.fillStyle = "rgba(0,0,0,0.5)";
-                ctx.fillRect(
-                    0,
-                    canvas.height - 65,
-                    canvas.width,
-                    65
-                );
+            ctx.fillStyle = "white";
+            ctx.font = "bold 26px Arial";
 
-                ctx.fillStyle = "white";
-                ctx.font = "bold 26px Arial";
+            ctx.fillText(
+                "AURA-2K19 FILM STUDIO",
+                25,
+                695
+            );
 
-                ctx.fillText(
-                    "AURA-2K19 FILM STUDIO",
-                    25,
-                    canvas.height - 25
-                );
+            setStatus(
+                "Recording: " +
+                Math.round(frame / totalFrames * 100) +
+                "%"
+            );
 
-                setStatus(
-                    "Recording video: " +
-                    Math.round((frame / totalFrames) * 100) +
-                    "%"
-                );
-
-                await wait(1000 / frameRate);
-            }
-
-            recorder.stop();
-
-        } catch (error) {
-
-            if (recorder.state !== "inactive") {
-                recorder.stop();
-            }
-
-            setStatus("Export failed: " + error.message);
+            await wait(1000 / frameRate);
         }
+
+        recorder.stop();
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Export failed: " + error.message);
+
+        setStatus("Export failed!");
     }
+   }
 
     function init() {
 
