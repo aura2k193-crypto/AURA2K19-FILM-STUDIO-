@@ -162,7 +162,15 @@
         }
 
         function saveProject() {
+const detectedParts = [
+    ...$("sp-output").value.matchAll(
+        /={2,}\s*PART\s+(\d+)\s*={2,}/gi
+    )
+].map(match => Number(match[1]));
 
+if (detectedParts.length > 0) {
+    window.spPart = Math.max(...detectedParts);
+}
             const project = {
 
                 title: $("sp-title").value,
