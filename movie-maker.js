@@ -389,14 +389,81 @@
         }
     }
 
-    async function previewMovie() {
+    function previewMovie() {
+    const video = document.getElementById("mm-video");
 
-        const video = document.getElementById("mm-video");
+    const usableImages = images.filter(Boolean);
 
-        if (!images.some(Boolean)) {
-            alert("First generate your movie scenes.");
-            return;
-        }
+    if (!usableImages.length) {
+        alert("First generate your movie scenes.");
+        return;
+    }
+
+    let canvas = document.getElementById("mm-preview-canvas");
+
+    if (!canvas) {
+        canvas = document.createElement("canvas");
+        canvas.id = "mm-preview-canvas";
+        canvas.width = 1280;
+        canvas.height = 720;
+
+        canvas.style.width = "100%";
+        canvas.style.borderRadius = "12px";
+        canvas.style.marginTop = "15px";
+
+        video.parentNode.insertBefore(canvas, video);
+    }
+
+    video.style.display = "none";
+
+    const ctx = canvas.getContext("2d");
+
+    let index = 0;
+    let zoom = 1;
+    let timer;
+
+    function showScene() {
+        const img = new Image();
+
+        img.onload = function () {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const scale = Math.max(
+                canvas.width / img.width,
+                canvas.height / img.height
+            ) * zoom;
+
+            const w = img.width * scale;
+            const h = img.height * scale;
+
+            ctx.drawImage(
+                img,
+                (canvas.width - w) / 2,
+                (canvas.height - h) / 2,
+                w,
+                h
+            );
+
+            zoom += 0.01;
+
+            if (zoom > 1.15) {
+                zoom = 1;
+            }
+        };
+
+        img.src = usableImages[index];
+
+        index = (index + 1) % usableImages.length;
+    }
+
+    clearInterval(timer);
+
+    showScene();
+
+    timer = setInterval(showScene, 3000);
+
+    setStatus("Movie preview playing ✓");
+    }
 
         const usableImages = images.filter(Boolean);
 
