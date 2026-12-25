@@ -389,9 +389,8 @@
         }
     }
 
-    function previewMovie() {
+async function previewMovie() {
     const video = document.getElementById("mm-video");
-
     const usableImages = images.filter(Boolean);
 
     if (!usableImages.length) {
@@ -406,7 +405,6 @@
         canvas.id = "mm-preview-canvas";
         canvas.width = 1280;
         canvas.height = 720;
-
         canvas.style.width = "100%";
         canvas.style.borderRadius = "12px";
         canvas.style.marginTop = "15px";
@@ -418,23 +416,32 @@
 
     const ctx = canvas.getContext("2d");
 
-    let index = 0;
-    let zoom = 1;
-    let timer;
+    setStatus("Loading movie preview...");
 
-    function showScene() {
-        const img = new Image();
+    try {
+        const loadedImages = await Promise.all(
+            usableImages.map(url => loadImage(url))
+        );
 
-        img.onload = function () {
+        if (canvas.previewTimer) {
+            clearInterval(canvas.previewTimer);
+        }
+
+        let startTime = Date.now();
+
+        canvas.previewTimer = setInterval(() => {
+            const elapsed = (Date.now() - startTime) / 1000;
+            const sceneIndex =
+                Math.floor(elapsed / 3) % loadedImages.length;
+
+            const progress = (elapsed % 3) / 3;
+            const img = loadedImages[sceneIndex];
+
+            const zoom = 1 + progress * 0.08;
+            const w = canvas.width * zoom;
+            const h = canvas.height * zoom;
+
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            const scale = Math.max(
-                canvas.width / img.width,
-                canvas.height / img.height
-            ) * zoom;
-
-            const w = img.width * scale;
-            const h = img.height * scale;
 
             ctx.drawImage(
                 img,
@@ -444,58 +451,22 @@
                 h
             );
 
-            zoom += 0.01;
+            ctx.fillStyle = "white";
+            ctx.font = "bold 25px Arial";
+            ctx.fillText(
+                "AURA-2K19 FILM STUDIO",
+                25,
+                canvas.height - 25
+            );
 
-            if (zoom > 1.15) {
-                zoom = 1;
-            }
-        };
+        }, 50);
 
-        img.src = usableImages[index];
+        setStatus("Movie preview playing ✓");
 
-        index = (index + 1) % usableImages.length;
+    } catch (error) {
+        setStatus("Preview failed: " + error.message);
     }
-
-    clearInterval(timer);
-
-    showScene();
-
-    timer = setInterval(showScene, 3000);
-
-    setStatus("Movie preview playing ✓");
-    }
-
-        const usableImages = images.filter(Boolean);
-
-        let index = 0;
-
-        video.poster = usableImages[0];
-
-        video.style.display = "block";
-
-        setStatus(
-            "Scene preview ready. Images will be shown one by one."
-        );
-
-        const showNext = async () => {
-
-            if (index >= usableImages.length) {
-                index = 0;
-            }
-
-            video.poster = usableImages[index];
-
-            index++;
-
-            await wait(3000);
-
-            if (index < usableImages.length) {
-                showNext();
-            }
-        };
-
-        showNext();
-    }
+}
 
     async function exportMovieVideo() {
 
