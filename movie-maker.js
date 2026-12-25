@@ -3,8 +3,7 @@
 // ============================================
 
 (function () {
-    "use strict";
-
+    "use strict"; 
     const STYLE =
         "beautiful high quality 3D animated cartoon movie, " +
         "Pixar-inspired visual style, expressive characters, " +
